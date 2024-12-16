@@ -16,8 +16,7 @@
   "autoload": {
     "psr-4": { "": [
       "src"
-    ] },
-    "files": ["src/autoload.php"]
+    ] }
   },
 
   "autoload-dev": {

@@ -1,6 +1,10 @@
 # Festi AI
 
 
+## TODO
+
+- [ ] Add support [Function Calling](https://platform.openai.com/docs/guides/function-calling)
+
 ```php
 $prompt = (new Prompt())
     ->addCondition("What is the capital of France?")
@@ -42,6 +46,8 @@ var_dump($response->getAnswer()->getContent());
 ### Ollama
 
 ```
+ollama list
+
 ollama restart
 
 ollama run phi3
