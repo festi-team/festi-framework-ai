@@ -8,4 +8,6 @@ interface IAIConfig
     public function getApiKey(): ?string;
     public function getOrgId(): ?string;
     public function getEndpoint(): string;
+
+    public function getTimeout(): int;
 }

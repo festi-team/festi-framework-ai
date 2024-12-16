@@ -11,7 +11,7 @@ class AIServiceException extends Exception
     private string $endpoint;
 
     public function __construct(
-        string $message, string $endpoint, int $httpCode = 0, ?string $apiError = null, Exception $previous = null
+        string $message, string $endpoint, int $httpCode = 0, ?string $apiError = null, ?Exception $previous = null
     )
     {
         $this->httpCode = $httpCode;

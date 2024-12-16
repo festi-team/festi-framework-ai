@@ -23,7 +23,7 @@ class OllamaService implements IAIConnection
     public function connect(): bool
     {
         try {
-            $this->_client->getModels();
+            $result = $this->_client->getModels();
             $this->isConnected = true;
             echo "Successfully connected to Ollama.\n";
         } catch (AIServiceException $e) {
