@@ -29,10 +29,10 @@ class Prompt implements IPrompt
     /**
      * Set the main template for the prompt.
      *
-     * @param string $template
+     * @param string|null $template
      * @return Prompt
      */
-    public function setTemplate(string $template): self
+    public function setTemplate(?string $template): self
     {
         $this->_template = $template;
         return $this;
@@ -54,10 +54,10 @@ class Prompt implements IPrompt
     /**
      * Set the role for the prompt.
      *
-     * @param string $role
+     * @param string|null $role
      * @return Prompt
      */
-    public function setRole(string $role): self
+    public function setRole(?string $role): self
     {
         $this->_role = $role;
         return $this;
