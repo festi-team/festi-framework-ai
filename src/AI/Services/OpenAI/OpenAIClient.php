@@ -31,7 +31,7 @@ class OpenAiClient implements IOpenAIClient
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, $this->config->getTimeout());
 
         if ($method === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);

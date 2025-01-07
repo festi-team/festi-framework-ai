@@ -5,6 +5,9 @@
 
 - [ ] Add support [Function Calling](https://platform.openai.com/docs/guides/function-calling)
 
+
+## Usage
+
 ```php
 $prompt = (new Prompt())
     ->addCondition("What is the capital of France?")
@@ -40,6 +43,24 @@ $connector->connect();
 $response = $connector->ask($prompt);
 var_dump($response->getAnswer()->getContent());
 
+```
+
+### Load and save a prompt to a JSON file
+
+```php
+$prompt = new Prompt();
+$prompt->addCondition("Fix the following code style issues:")
+    ->addCondition("- Do not change business logic.")
+    ->setTemplate("Here are the conditions:\n{conditions}\n{snippets}")
+    ->setRole("Developer")
+    ->setResultFormat("Code output only");
+
+// Save to file
+$prompt->saveToFile('prompt.json');
+
+// Load from file
+$loadedPrompt = Prompt::loadFromFile('prompt.json');
+echo $loadedPrompt;
 ```
 
 
