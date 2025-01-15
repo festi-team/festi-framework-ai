@@ -89,7 +89,7 @@ class Prompt implements IPrompt
         $formattedSnippets = implode("\n\n", $snippets);
 
         // Prepare the final content using the template
-        return strtr($this->_template ?? '{conditions}', [
+        return strtr($this->_template ?? '{conditions} {snippets} {resultFormat}', [
             '{role}' => $this->_role ?? 'a developer',
             '{conditions}' => $conditions,
             '{snippets}' => $formattedSnippets,
