@@ -60,10 +60,10 @@ class OpenAiService implements IAIConnection
         }
 
         $messages = [
-            ['role' => 'user', 'content' => (string)$prompt],
+            ['role' => 'user', 'content' => (string) $prompt],
         ];
 
-        return $this->_client->chatCompletions($messages, $this->_config->getModelId());
+        return $this->_client->chatCompletions($messages, $this->_config->getModelId(), $prompt->getFiles());
     }
 
     /**

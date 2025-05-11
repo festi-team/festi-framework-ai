@@ -37,7 +37,8 @@ interface IOpenAIClient
      *
      * @param array $messages
      * @param string $model
+     * @param array $files
      * @return AiResponse
      */
-    public function chatCompletions(array $messages, string $model): AIResponse;
+    public function chatCompletions(array $messages, string $model, array $files = []): AIResponse;
 }

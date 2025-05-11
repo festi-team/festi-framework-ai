@@ -53,4 +53,20 @@ interface IPrompt
      * @return string The final constructed prompt as a string.
      */
     public function __toString(): string;
+
+    /**
+     * Add a file to the prompt.
+     *
+     * @param string $filePath The path to the file to be added to the prompt.
+     * @return IPrompt The current instance for method chaining.
+     */
+    public function addFile(string $filePath): IPrompt;
+
+    /**
+     * Get the list of files attached to the prompt.
+     *
+     * @return array List of file paths
+     */
+    public function getFiles(): array;
+
 }

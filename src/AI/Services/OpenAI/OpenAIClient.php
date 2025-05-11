@@ -69,7 +69,7 @@ class OpenAiClient implements IOpenAIClient
         return $this->request($endpoint, $headers);
     }
 
-    public function chatCompletions(array $messages, string $model): AIResponse
+    public function chatCompletions(array $messages, string $model, array $files = []): AIResponse
     {
         $endpoint = "chat/completions";
         $headers = [
@@ -77,9 +77,38 @@ class OpenAiClient implements IOpenAIClient
             "Content-Type: application/json",
         ];
 
+        if (!empty($files)) {
+            $enhancedMessages = array_map(function ($message) use ($files) {
+                $contentParts = [['type' => 'text', 'text' => $message['content']]];
+
+                foreach ($files as $filePath) {
+                    if (!file_exists($filePath)) {
+                        throw new AIServiceException("File not found", $filePath);
+                    }
+
+                    $fileData = base64_encode(file_get_contents($filePath));
+                    $mimeType = mime_content_type($filePath);
+
+                    $contentParts[] = [
+                        'type' => 'image_url',
+                        'image_url' => [
+                            'url' => "data:{$mimeType};base64,{$fileData}"
+                        ]
+                    ];
+                }
+
+                return [
+                    'role' => $message['role'],
+                    'content' => $contentParts,
+                ];
+            }, $messages);
+        } else {
+            $enhancedMessages = $messages;
+        }
+
         $data = [
             'model' => $model,
-            'messages' => $messages,
+            'messages' => $enhancedMessages,
         ];
 
         $response = $this->request($endpoint, $headers, $data, 'POST');

@@ -11,6 +11,8 @@ class Prompt implements IPrompt
     private ?string $_role = null;
     private ?string $_resultFormat = null;
 
+    private array $_files = [];
+
     /**
      * @var ISnippet[]
      */
@@ -157,5 +159,21 @@ class Prompt implements IPrompt
         }
 
         return $prompt;
+    }
+
+    public function addFile(string $filePath): self
+    {
+        if (!file_exists($filePath) || !is_readable($filePath)) {
+            throw new RuntimeException("Image not found or not readable: {$filePath}");
+        }
+
+        $this->_files[] = $filePath;
+
+        return $this;
+    }
+
+    public function getFiles(): array
+    {
+        return $this->_files;
     }
 }
