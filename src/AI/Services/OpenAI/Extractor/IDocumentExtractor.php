@@ -1,0 +1,30 @@
+<?php
+
+namespace AI\Services\OpenAI\Extractor;
+
+/**
+ * Interface for document text extractors.
+ * Implementations should extract text content from various document file types.
+ */
+interface IDocumentExtractor
+{
+    /**
+     * Extract text content from a document file.
+     *
+     * @param string $filePath Full path to the document file
+     * @param string $mimeType MIME type of the file
+     * @param string $extension File extension (lowercase)
+     * @return string Extracted text content
+     * @throws \Exception If extraction fails
+     */
+    public function extract(string $filePath, string $mimeType, string $extension): string;
+
+    /**
+     * Check if this extractor can handle the given file type.
+     *
+     * @param string $mimeType MIME type of the file
+     * @param string $extension File extension (lowercase)
+     * @return bool True if this extractor supports the file type
+     */
+    public function supports(string $mimeType, string $extension): bool;
+}

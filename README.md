@@ -195,6 +195,160 @@ $result = $processor->processBill('bills/images/example_bill.jpg');
 $results = $processor->processAllBills();
 ```
 
+### Document File Processing
+
+The `OpenAiClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF and DOCX files, you can register optional extractors.
+
+#### Default Text Extractor
+
+The `SimpleTextExtractor` is automatically registered and supports common text file formats:
+
+- **Extensions**: `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
+- **MIME Types**: `text/plain`, `text/csv`, `application/json`, `text/xml`, `application/xml`, `text/markdown`, `text/x-log`
+
+Text files work immediately without any configuration:
+
+```php
+use AI\Config\AIConfig;
+use AI\Services\OpenAiService;
+use AI\Services\OpenAI\OpenAiClient;
+use AI\Prompt\Prompt;
+
+$config = new AIConfig($modelId, $apiKey, $orgId);
+$client = new OpenAiClient($config);
+$service = new OpenAiService($config, $client);
+$service->connect();
+
+// Process a text file - works automatically!
+$prompt = (new Prompt())
+    ->addCondition("Summarize the content of this file:")
+    ->addFile('document.txt'); // or .csv, .json, .xml, .md, etc.
+
+$response = $service->ask($prompt);
+echo $response->getAnswer()->getContent();
+```
+
+#### Custom Extractors for PDF and DOCX
+
+For PDF and DOCX files, you need to install optional dependencies and register extractors:
+
+**1. Install optional dependencies:**
+
+```bash
+# For PDF files
+composer require smalot/pdfparser
+
+# For DOCX files
+composer require phpoffice/phpword
+```
+
+**2. Register extractors:**
+
+```php
+use AI\Services\OpenAI\Extractor\PdfExtractor;
+use AI\Services\OpenAI\Extractor\DocxExtractor;
+
+$client = new OpenAiClient($config);
+
+// Register PDF extractor
+$client->registerDocumentExtractor(new PdfExtractor());
+
+// Register DOCX extractor
+$client->registerDocumentExtractor(new DocxExtractor());
+
+// Or register both at once
+$client->registerDocumentExtractors([
+    new PdfExtractor(),
+    new DocxExtractor()
+]);
+
+$service = new OpenAiService($config, $client);
+$service->connect();
+
+// Now PDF and DOCX files work!
+$prompt = (new Prompt())
+    ->addCondition("Extract key points from this document:")
+    ->addFile('report.pdf'); // or .docx
+
+$response = $service->ask($prompt);
+```
+
+#### Mixing Images and Documents
+
+You can mix images and document files in the same request:
+
+```php
+$prompt = (new Prompt())
+    ->addCondition("Compare the information in the image with the document:")
+    ->addFile('screenshot.png')  // Image file
+    ->addFile('report.pdf');     // Document file
+
+$response = $service->ask($prompt);
+```
+
+#### Advanced Usage
+
+**Disable default extractor:**
+
+```php
+$client = new OpenAiClient($config);
+$client->disableDefaultExtractor();
+
+// Now only custom extractors will be used
+$client->registerDocumentExtractor(new PdfExtractor());
+```
+
+**Re-enable default extractor:**
+
+```php
+$client->enableDefaultExtractor();
+```
+
+**Clear all extractors:**
+
+```php
+$client->clearDocumentExtractors();
+```
+
+**Create custom extractors:**
+
+Implement the `IDocumentExtractor` interface:
+
+```php
+use AI\Services\OpenAI\Extractor\IDocumentExtractor;
+
+class CustomExtractor implements IDocumentExtractor
+{
+    public function extract(string $filePath, string $mimeType, string $extension): string
+    {
+        // Your extraction logic here
+        return $extractedText;
+    }
+
+    public function supports(string $mimeType, string $extension): bool
+    {
+        // Return true if this extractor handles the file type
+        return $extension === 'custom' || $mimeType === 'application/custom';
+    }
+}
+
+// Register it
+$client->registerDocumentExtractor(new CustomExtractor());
+```
+
+**Extractor priority:**
+
+Extractors are checked in registration order. The first extractor that returns `true` from `supports()` will be used. Register more specific extractors before general ones.
+
+#### Error Handling
+
+If no extractor is found for a document file, you'll get a clear error message:
+
+- If default extractor is enabled: "No document extractor registered for this file type. The default extractor supports: txt, csv, json, xml, md. For PDF/DOCX, please register appropriate extractors."
+- If default extractor is disabled: "Please register a DocumentExtractor that supports {extension} files."
+
+If extraction fails, the error includes details about the file type, MIME type, and extractor class used.
+
 
 ### Ollama
 

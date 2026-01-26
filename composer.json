@@ -13,6 +13,11 @@
     "ext-curl": "*"
   },
 
+  "suggest": {
+    "phpoffice/phpword": "Required for DOCX file extraction in DocxExtractor",
+    "smalot/pdfparser": "Required for PDF file extraction in PdfExtractor"
+  },
+
   "autoload": {
     "psr-4": {
       "AI\\": "src/AI/"
