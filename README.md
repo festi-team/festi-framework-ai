@@ -22,7 +22,7 @@ $config = new AIConfig($modelId, $apiKey, $orgId);
 
 var_dump($config);
 
-$connector = new OpenAiService($config, new OpenAiClient($config));
+$connector = new OpenAIService($config, new OpenAIClient($config));
 
 $connector->connect();
 
@@ -73,7 +73,7 @@ class BillProcessor
     private string $imagesDir;
     private string $processedDir;
     private string $dataDir;
-    private OpenAiService $aiService;
+    private OpenAIService $aiService;
     private ImageManager $imageManager;
     private Writer $csvWriter;
 
@@ -96,7 +96,7 @@ class BillProcessor
             $this->config['ai']['api_key'],
             $this->config['ai']['org_id']
         );
-        $this->aiService = new OpenAiService($aiConfig, new OpenAiClient($aiConfig));
+        $this->aiService = new OpenAIService($aiConfig, new OpenAIClient($aiConfig));
         $this->aiService->connect();
 
         // Initialize Image Manager
@@ -197,7 +197,7 @@ $results = $processor->processAllBills();
 
 ### Document File Processing
 
-The `OpenAiClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF and DOCX files, you can register optional extractors.
+The `OpenAIClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF and DOCX files, you can register optional extractors.
 
 #### Default Text Extractor
 
@@ -210,13 +210,13 @@ Text files work immediately without any configuration:
 
 ```php
 use AI\Config\AIConfig;
-use AI\Services\OpenAiService;
-use AI\Services\OpenAI\OpenAiClient;
+use AI\Services\OpenAIService;
+use AI\Services\OpenAI\OpenAIClient;
 use AI\Prompt\Prompt;
 
 $config = new AIConfig($modelId, $apiKey, $orgId);
-$client = new OpenAiClient($config);
-$service = new OpenAiService($config, $client);
+$client = new OpenAIClient($config);
+$service = new OpenAIService($config, $client);
 $service->connect();
 
 // Process a text file - works automatically!
@@ -248,7 +248,7 @@ composer require phpoffice/phpword
 use AI\Services\OpenAI\Extractor\PdfExtractor;
 use AI\Services\OpenAI\Extractor\DocxExtractor;
 
-$client = new OpenAiClient($config);
+$client = new OpenAIClient($config);
 
 // Register PDF extractor
 $client->registerDocumentExtractor(new PdfExtractor());
@@ -262,7 +262,7 @@ $client->registerDocumentExtractors([
     new DocxExtractor()
 ]);
 
-$service = new OpenAiService($config, $client);
+$service = new OpenAIService($config, $client);
 $service->connect();
 
 // Now PDF and DOCX files work!
@@ -291,7 +291,7 @@ $response = $service->ask($prompt);
 **Disable default extractor:**
 
 ```php
-$client = new OpenAiClient($config);
+$client = new OpenAIClient($config);
 $client->disableDefaultExtractor();
 
 // Now only custom extractors will be used
@@ -325,7 +325,7 @@ class CustomExtractor implements IDocumentExtractor
         return $extractedText;
     }
 
-    public function supports(string $mimeType, string $extension): bool
+    public function isSupportFileType(string $mimeType, string $extension): bool
     {
         // Return true if this extractor handles the file type
         return $extension === 'custom' || $mimeType === 'application/custom';
@@ -336,18 +336,34 @@ class CustomExtractor implements IDocumentExtractor
 $client->registerDocumentExtractor(new CustomExtractor());
 ```
 
+**Custom extractors with new extensions:**
+
+Custom extractors automatically work with any file extension, even if it's not in the default `FileTypeChecker` list. The system checks for registered extractors first before validating against the default document types.
+
 **Extractor priority:**
 
-Extractors are checked in registration order. The first extractor that returns `true` from `supports()` will be used. Register more specific extractors before general ones.
+Extractors are checked in registration order. The first extractor that returns `true` from `isSupportFileType()` will be used. Register more specific extractors before general ones.
 
 #### Error Handling
 
 If no extractor is found for a document file, you'll get a clear error message:
 
-- If default extractor is enabled: "No document extractor registered for this file type. The default extractor supports: txt, csv, json, xml, md. For PDF/DOCX, please register appropriate extractors."
+- If default extractor is enabled: "No document extractor registered for this file type. The default extractor supports: txt, csv, json, xml, md."
 - If default extractor is disabled: "Please register a DocumentExtractor that supports {extension} files."
 
 If extraction fails, the error includes details about the file type, MIME type, and extractor class used.
+
+#### Supported File Types
+
+**Images** (automatically supported):
+- `jpeg`, `jpg`, `png`, `gif`, `webp`, `bmp`
+
+**Documents** (default extractor supports):
+- `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
+- `pdf`, `docx`, `doc`, `xls`, `xlsx` (require custom extractors)
+
+**Custom file types:**
+- Any file type can be supported by registering a custom extractor. The system will automatically route files to your custom extractor even if the extension is not in the default list.
 
 
 ### Ollama

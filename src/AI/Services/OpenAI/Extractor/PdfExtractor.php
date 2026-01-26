@@ -2,6 +2,7 @@
 
 namespace AI\Services\OpenAI\Extractor;
 
+use AI\Services\OpenAI\File\FileVerifier;
 use Smalot\PdfParser\Parser;
 use SystemException;
 use Throwable;
@@ -12,6 +13,9 @@ use Throwable;
  */
 class PdfExtractor implements IDocumentExtractor
 {
+    private const MIME_TYPE_PDF = 'application/pdf';
+    private const EXTENSION_PDF = 'pdf';
+
     /**
      * Extract text content from a PDF file.
      *
@@ -30,18 +34,21 @@ class PdfExtractor implements IDocumentExtractor
             );
         }
 
+        FileVerifier::verifyExists($filePath);
+        FileVerifier::verifyReadable($filePath);
+
         try {
             $parser = new Parser();
             $pdf = $parser->parseFile($filePath);
             $text = $pdf->getText();
 
             if (empty($text)) {
-                throw new SystemException("No text content found in PDF file: {$filePath}");
+                throw new SystemException('No text content found in PDF file: '.$filePath);
             }
 
             return $text;
-        } catch (Throwable $e) {
-            throw new SystemException("Failed to extract text from PDF: {$e->getMessage()}", 0, $e);
+        } catch (Throwable $exception) {
+            throw new SystemException('Failed to extract text from PDF: '.$exception->getMessage(), 0, $exception);
         }
     }
 
@@ -52,9 +59,10 @@ class PdfExtractor implements IDocumentExtractor
      * @param string $extension File extension (lowercase)
      * @return bool True if this extractor supports the file type
      */
-    public function supports(string $mimeType, string $extension): bool
+    public function isSupportFileType(string $mimeType, string $extension): bool
     {
         $extension = strtolower($extension);
-        return $extension === 'pdf' || $mimeType === 'application/pdf';
+
+        return $extension === static::EXTENSION_PDF || $mimeType === static::MIME_TYPE_PDF;
     }
 }

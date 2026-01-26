@@ -3,18 +3,18 @@
 namespace AI\Services;
 
 use AI\Prompt\IPrompt;
-use AI\Services\OpenAI\IOpenAiClient;
+use AI\Services\OpenAI\IOpenAIClient;
 use AI\Config\IAIConfig;
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 use AI\Exceptions\AIServiceException;
 
-class OpenAiService implements IAIConnection
+class OpenAIService implements IAIConnection
 {
     private IAIConfig $_config;
-    private IOpenAiClient $_client;
+    private IOpenAIClient $_client;
     private bool $isConnected = false;
 
-    public function __construct(IAIConfig $config, IOpenAiClient $client)
+    public function __construct(IAIConfig $config, IOpenAIClient $client)
     {
         $this->_config = $config;
         $this->_client = $client;
@@ -47,10 +47,10 @@ class OpenAiService implements IAIConnection
      * Ask a question to the OpenAI API and receive a response.
      *
      * @param string $question
-     * @return AiResponse
+     * @return AIResponse
      * @throws AIServiceException
      */
-    public function ask(IPrompt $prompt): AiResponse
+    public function ask(IPrompt $prompt): AIResponse
     {
         if (!$this->isConnected) {
             throw new AIServiceException(

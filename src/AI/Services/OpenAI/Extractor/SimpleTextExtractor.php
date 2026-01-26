@@ -2,6 +2,7 @@
 
 namespace AI\Services\OpenAI\Extractor;
 
+use AI\Services\OpenAI\File\FileVerifier;
 use SystemException;
 
 /**
@@ -45,13 +46,8 @@ class SimpleTextExtractor implements IDocumentExtractor
      */
     public function extract(string $filePath, string $mimeType, string $extension): string
     {
-        if (!file_exists($filePath)) {
-            throw new SystemException("File does not exist: {$filePath}");
-        }
-
-        if (!is_readable($filePath)) {
-            throw new SystemException("File is not readable: {$filePath}");
-        }
+        FileVerifier::verifyExists($filePath);
+        FileVerifier::verifyReadable($filePath);
 
         $content = file_get_contents($filePath);
 
@@ -59,7 +55,6 @@ class SimpleTextExtractor implements IDocumentExtractor
             throw new SystemException("Failed to read file: {$filePath}");
         }
 
-        // Validate and convert encoding to UTF-8
         if (!mb_check_encoding($content, 'UTF-8')) {
             $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content) ?: 'UTF-8');
         }
@@ -74,9 +69,10 @@ class SimpleTextExtractor implements IDocumentExtractor
      * @param string $extension File extension (lowercase)
      * @return bool True if this extractor supports the file type
      */
-    public function supports(string $mimeType, string $extension): bool
+    public function isSupportFileType(string $mimeType, string $extension): bool
     {
         $extension = strtolower($extension);
+
         return in_array($extension, $this->_supportedExtensions) || in_array($mimeType, $this->_supportedMimeTypes);
     }
 
@@ -89,9 +85,11 @@ class SimpleTextExtractor implements IDocumentExtractor
     public function addSupportedExtension(string $extension): self
     {
         $extension = strtolower($extension);
+
         if (!in_array($extension, $this->_supportedExtensions)) {
             $this->_supportedExtensions[] = $extension;
         }
+
         return $this;
     }
 
@@ -106,6 +104,7 @@ class SimpleTextExtractor implements IDocumentExtractor
         if (!in_array($mimeType, $this->_supportedMimeTypes)) {
             $this->_supportedMimeTypes[] = $mimeType;
         }
+
         return $this;
     }
 }

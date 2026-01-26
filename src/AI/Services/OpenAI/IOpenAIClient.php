@@ -2,9 +2,9 @@
 
 namespace AI\Services\OpenAI;
 
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 
-interface IOpenAiClient
+interface IOpenAIClient
 {
     /**
      * Build a full URL for the API endpoint.
@@ -38,7 +38,7 @@ interface IOpenAiClient
      * @param array $messages
      * @param string $model
      * @param array $files
-     * @return AiResponse
+     * @return AIResponse
      */
     public function chatCompletions(array $messages, string $model, array $files = []): AIResponse;
 }

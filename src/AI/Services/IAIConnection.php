@@ -3,7 +3,7 @@
 namespace AI\Services;
 
 use AI\Prompt\IPrompt;
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 
 interface IAIConnection
 {
