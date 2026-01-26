@@ -4,7 +4,7 @@ namespace AI\Services\OpenAI;
 
 use AI\Response\AiResponse;
 
-interface IOpenAIClient
+interface IOpenAiClient
 {
     /**
      * Build a full URL for the API endpoint.

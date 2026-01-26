@@ -10,7 +10,7 @@ use AI\Response\AiResponse;
 use AI\Response\Metadata;
 use AI\Response\Usage;
 
-class OpenAiClient implements IOpenAIClient
+class OpenAiClient implements IOpenAiClient
 {
     private IAIConfig $config;
 

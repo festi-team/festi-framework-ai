@@ -15,7 +15,7 @@
 
   "autoload": {
     "psr-4": {
-      "AI\\": "src/"
+      "AI\\": "src/AI/"
     }
   },
 

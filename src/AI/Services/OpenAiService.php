@@ -3,7 +3,7 @@
 namespace AI\Services;
 
 use AI\Prompt\IPrompt;
-use AI\Services\OpenAI\IOpenAIClient;
+use AI\Services\OpenAI\IOpenAiClient;
 use AI\Config\IAIConfig;
 use AI\Response\AiResponse;
 use AI\Exceptions\AIServiceException;
@@ -11,10 +11,10 @@ use AI\Exceptions\AIServiceException;
 class OpenAiService implements IAIConnection
 {
     private IAIConfig $_config;
-    private IOpenAIClient $_client;
+    private IOpenAiClient $_client;
     private bool $isConnected = false;
 
-    public function __construct(IAIConfig $config, IOpenAIClient $client)
+    public function __construct(IAIConfig $config, IOpenAiClient $client)
     {
         $this->_config = $config;
         $this->_client = $client;
