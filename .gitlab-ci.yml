@@ -1,0 +1,18 @@
+before_script:
+  - composer install
+
+stages:
+  - analysis
+
+code_style_check:
+  stage: analysis
+  tags: [ php8 ]
+  script:
+    - ./vendor/bin/phpcs --standard=./.phan/ruleset.xml -d memory_limit=1024M --extensions=php ./src/
+
+static_code_analysis:
+  stage: analysis
+  tags: [ php8 ]
+  script:
+    - ./vendor/bin/phan
+
