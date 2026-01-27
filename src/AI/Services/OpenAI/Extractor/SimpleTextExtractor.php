@@ -36,7 +36,7 @@ class SimpleTextExtractor implements IDocumentExtractor
     ];
 
     /**
-     * Extract text content from a text-based file.
+     * Get text content from a text-based file.
      *
      * @param string $filePath Full path to the file
      * @param string $mimeType MIME type of the file
@@ -44,7 +44,7 @@ class SimpleTextExtractor implements IDocumentExtractor
      * @return string Extracted text content
      * @throws AIServiceException If file reading fails
      */
-    public function extract(string $filePath, string $mimeType, string $extension): string
+    public function getFileContent(string $filePath, string $mimeType, string $extension): string
     {
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);

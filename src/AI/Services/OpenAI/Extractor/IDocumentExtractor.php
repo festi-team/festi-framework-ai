@@ -11,7 +11,7 @@ use AI\Exceptions\AIServiceException;
 interface IDocumentExtractor
 {
     /**
-     * Extract text content from a document file.
+     * Get text content from a document file.
      *
      * @param string $filePath Full path to the document file
      * @param string $mimeType MIME type of the file
@@ -19,7 +19,7 @@ interface IDocumentExtractor
      * @return string Extracted text content
      * @throws AIServiceException If extraction fails
      */
-    public function extract(string $filePath, string $mimeType, string $extension): string;
+    public function getFileContent(string $filePath, string $mimeType, string $extension): string;
 
     /**
      * Check if this extractor can handle the given file type.

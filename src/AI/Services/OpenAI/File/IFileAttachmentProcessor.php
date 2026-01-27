@@ -18,5 +18,5 @@ interface IFileAttachmentProcessor
      * or ['type' => 'image_url', 'image_url' => [...]])
      * @throws AIServiceException If processing fails
      */
-    public function process(string $filePath): array;
+    public function getFileContent(string $filePath): array;
 }

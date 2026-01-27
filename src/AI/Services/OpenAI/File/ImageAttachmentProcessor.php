@@ -32,12 +32,12 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
      * @return array
      * @throws AIServiceException
      */
-    public function process(string $filePath): array
+    public function getFileContent(string $filePath): array
     {
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);
 
-        $fileInfo = $this->_fileInfoDetector->detect($filePath);
+        $fileInfo = $this->_fileInfoDetector->get($filePath);
         $mimeType = $fileInfo->getMimeType();
         $extension = $fileInfo->getExtension();
 
@@ -50,7 +50,7 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
         return [
             'type'      => 'image_url',
             'image_url' => [
-                'url' => "data:{$mimeType};base64,{$fileData}",
+                'url' => sprintf('data:%s;base64,%s', $mimeType, $fileData),
             ],
         ];
     }

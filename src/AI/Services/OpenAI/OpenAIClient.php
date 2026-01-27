@@ -7,10 +7,10 @@ use AI\Response\AIResponse;
 use AI\Services\OpenAI\Extractor\IDocumentExtractor;
 use AI\Services\OpenAI\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Extractor\DocumentTextExtractorRegistry;
-use AI\Services\OpenAI\Message\IMessageEnricher;
-use AI\Services\OpenAI\Message\MessageEnricher;
-use AI\Services\OpenAI\Response\IResponseMapper;
-use AI\Services\OpenAI\Response\ResponseMapper;
+use AI\Services\OpenAI\Message\IMessageContentBuilder;
+use AI\Services\OpenAI\Message\MessageContentBuilder;
+use AI\Services\OpenAI\Response\IResponseConverter;
+use AI\Services\OpenAI\Response\ResponseConverter;
 use AI\Services\OpenAI\Transport\IHttpTransport;
 use AI\Services\OpenAI\Transport\CurlTransport;
 
@@ -19,8 +19,8 @@ class OpenAIClient implements IOpenAIClient
     private IAIConfig $_config;
     private IHttpTransport $_transport;
     private IDocumentExtractorRegistry $_extractorRegistry;
-    private IMessageEnricher $_messageEnricher;
-    private IResponseMapper $_responseMapper;
+    private IMessageContentBuilder $_messageEnricher;
+    private IResponseConverter $_responseConverter;
 
     /**
      * Initialize OpenAI client with configuration and optional dependencies.
@@ -28,22 +28,22 @@ class OpenAIClient implements IOpenAIClient
      * @param IAIConfig $config
      * @param IHttpTransport|null $transport
      * @param IDocumentExtractorRegistry|null $extractorRegistry
-     * @param IMessageEnricher|null $messageEnricher
-     * @param IResponseMapper|null $responseMapper
+     * @param IMessageContentBuilder|null $messageEnricher
+     * @param IResponseConverter|null $responseConverter
      */
     public function __construct(
         IAIConfig $config,
         ?IHttpTransport $transport = null,
         ?IDocumentExtractorRegistry $extractorRegistry = null,
-        ?IMessageEnricher $messageEnricher = null,
-        ?IResponseMapper $responseMapper = null
+        ?IMessageContentBuilder $messageEnricher = null,
+        ?IResponseConverter $responseConverter = null
     )
     {
         $this->_config = $config;
         $this->_transport = $transport ?? new CurlTransport($config);
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
-        $this->_messageEnricher = $messageEnricher ?? new MessageEnricher(null, null, null, $this->_extractorRegistry);
-        $this->_responseMapper = $responseMapper ?? new ResponseMapper();
+        $this->_messageEnricher = $messageEnricher ?? new MessageContentBuilder(null, null, null, $this->_extractorRegistry);
+        $this->_responseConverter = $responseConverter ?? new ResponseConverter();
     }
 
     /**
@@ -94,10 +94,10 @@ class OpenAIClient implements IOpenAIClient
      */
     public function chatCompletions(array $messages, string $model, array $files = []): AIResponse
     {
-        $enhancedMessages = $this->_messageEnricher->enrich($messages, $files);
+        $enhancedMessages = $this->_messageEnricher->buildWithFiles($messages, $files);
         $response = $this->_sendChatRequest($model, $enhancedMessages);
 
-        return $this->_responseMapper->map($response);
+        return $this->_responseConverter->convert($response);
     }
 
     /**

@@ -36,6 +36,9 @@ class FileTypeChecker
         'application/xml',
         'application/json',
         'text/markdown',
+        'text/yaml',
+        'text/x-yaml',
+        'application/x-yaml',
         'application/vnd.ms-excel',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     ];
@@ -68,7 +71,7 @@ class FileTypeChecker
      */
     public static function isImage(string $mimeType, string $extension): bool
     {
-        return in_array($mimeType, self::$_imageMimeTypes) || in_array($extension, self::$_imageExtensions);
+        return in_array($mimeType, static::$_imageMimeTypes) || in_array($extension, static::$_imageExtensions);
     }
 
     /**
@@ -80,6 +83,6 @@ class FileTypeChecker
      */
     public static function isDocument(string $mimeType, string $extension): bool
     {
-        return in_array($mimeType, self::$_documentMimeTypes) || in_array($extension, self::$_documentExtensions);
+        return in_array($mimeType, static::$_documentMimeTypes) || in_array($extension, static::$_documentExtensions);
     }
 }

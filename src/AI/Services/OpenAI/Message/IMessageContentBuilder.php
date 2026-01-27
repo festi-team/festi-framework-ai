@@ -1,0 +1,18 @@
+<?php
+
+namespace AI\Services\OpenAI\Message;
+
+/**
+ * Interface for building message content with file attachments.
+ */
+interface IMessageContentBuilder
+{
+    /**
+     * Build message content with files.
+     *
+     * @param array $messages Original messages
+     * @param array $files Array of file paths
+     * @return array Messages with file content
+     */
+    public function buildWithFiles(array $messages, array $files): array;
+}

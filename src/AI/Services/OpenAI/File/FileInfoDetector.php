@@ -8,12 +8,12 @@ namespace AI\Services\OpenAI\File;
 class FileInfoDetector implements IFileInfoDetector
 {
     /**
-     * Detect file information (MIME type and extension).
+     * Get file information (MIME type and extension).
      *
      * @param string $filePath
      * @return FileInfo
      */
-    public function detect(string $filePath): FileInfo
+    public function get(string $filePath): FileInfo
     {
         return new FileInfo(
             mime_content_type($filePath),

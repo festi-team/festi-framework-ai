@@ -3,15 +3,15 @@
 namespace AI\Services\OpenAI\File;
 
 /**
- * Interface for detecting file information (MIME type and extension).
+ * Interface for getting file information (MIME type and extension).
  */
 interface IFileInfoDetector
 {
     /**
-     * Detect file information.
+     * Get file information.
      *
      * @param string $filePath
      * @return FileInfo
      */
-    public function detect(string $filePath): FileInfo;
+    public function get(string $filePath): FileInfo;
 }

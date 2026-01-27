@@ -13,10 +13,10 @@ use AI\Services\OpenAI\File\FileTypeChecker;
 use AI\Services\OpenAI\Extractor\IDocumentExtractorRegistry;
 
 /**
- * Enriches messages with file attachments.
+ * Builds message content with file attachments.
  * Routes files to appropriate processors (image or document).
  */
-class MessageEnricher implements IMessageEnricher
+class MessageContentBuilder implements IMessageContentBuilder
 {
     private IFileInfoDetector $_fileInfoDetector;
     private IFileAttachmentProcessor $_imageProcessor;
@@ -24,7 +24,7 @@ class MessageEnricher implements IMessageEnricher
     private IDocumentExtractorRegistry $_extractorRegistry;
 
     /**
-     * Initialize message enricher with optional dependencies.
+     * Initialize message content builder with optional dependencies.
      *
      * @param IFileInfoDetector|null $fileInfoDetector
      * @param IFileAttachmentProcessor|null $imageProcessor
@@ -53,44 +53,61 @@ class MessageEnricher implements IMessageEnricher
     }
 
     /**
-     * Enrich messages with file attachments. 
+     * Build message content with files.
      * Processes files and adds them to message content as text or image_url parts.
      *
      * @param array $messages
      * @param array $files
      * @return array
      */
-    public function enrich(array $messages, array $files): array
+    public function buildWithFiles(array $messages, array $files): array
     {
         if (empty($files)) {
             return $messages;
         }
 
         return array_map(
-            function ($message) use ($files) {
-                $contentParts = [
-                    [
-                        'type' => 'text',
-                        'text' => $message['content']
-                    ]
-                ];
-
-                foreach ($files as $filePath) {
-                    $fileContent = $this->_processFile($filePath);
-                    if ($fileContent['type'] === 'text') {
-                        $contentParts[0]['text'] .= $fileContent['text'];
-                    } else {
-                        $contentParts[] = $fileContent;
-                    }
-                }
-
-                return [
-                    'role'    => $message['role'],
-                    'content' => $contentParts,
-                ];
-            },
+            fn($message) => $this->_getPreparedWithContentParts($message, $files),
             $messages
         );
+    }
+
+    /**
+     * Assemble content parts for a single message with file attachments.
+     *
+     * @param array $message
+     * @param array $files
+     * @return array
+     */
+    private function _getPreparedWithContentParts(array $message, array $files): array
+    {
+        $textContent = $message['content'];
+        $nonTextParts = [];
+
+        foreach ($files as $filePath) {
+            $fileContent = $this->_getPreparedFileContent($filePath);
+            if ($fileContent['type'] === 'text') {
+                $textContent .= $fileContent['text'];
+            } else {
+                $nonTextParts[] = $fileContent;
+            }
+        }
+
+        $contentParts = [];
+
+        if (!empty($textContent)) {
+            $contentParts[] = [
+                'type' => 'text',
+                'text' => $textContent
+            ];
+        }
+
+        $contentParts = array_merge($contentParts, $nonTextParts);
+
+        return [
+            'role'    => $message['role'],
+            'content' => $contentParts,
+        ];
     }
 
     /**
@@ -101,20 +118,20 @@ class MessageEnricher implements IMessageEnricher
      * @return array
      * @throws AIServiceException
      */
-    private function _processFile(string $filePath): array
+    private function _getPreparedFileContent(string $filePath): array
     {
-        $fileInfo = $this->_fileInfoDetector->detect($filePath);
+        $fileInfo = $this->_fileInfoDetector->get($filePath);
         $mimeType = $fileInfo->getMimeType();
         $extension = $fileInfo->getExtension();
 
         if (FileTypeChecker::isImage($mimeType, $extension)) {
-            return $this->_imageProcessor->process($filePath);
+            return $this->_imageProcessor->getFileContent($filePath);
         }
-        
+
         $extractor = $this->_extractorRegistry->getByMimeTypeAndExtension($mimeType, $extension);
 
         if ($extractor !== null || FileTypeChecker::isDocument($mimeType, $extension)) {
-            return $this->_documentProcessor->process($filePath);
+            return $this->_documentProcessor->getFileContent($filePath);
         }
 
         throw new AIServiceException(sprintf('Unsupported file type: %s', $mimeType), $filePath);

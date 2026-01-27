@@ -8,21 +8,21 @@ use AI\Response\Metadata;
 use AI\Response\Usage;
 
 /**
- * Maps OpenAI API responses to domain objects.
+ * Converts OpenAI API responses to domain objects.
  */
-class ResponseMapper implements IResponseMapper
+class ResponseConverter implements IResponseConverter
 {
     /**
-     * Map raw API response array to AIResponse domain object.
+     * Convert raw API response array to AIResponse domain object.
      *
      * @param array $response
      * @return AIResponse
      */
-    public function map(array $response): AIResponse
+    public function convert(array $response): AIResponse
     {
-        $answers = $this->_buildAnswers($response);
-        $usage = $this->_buildUsage($response);
-        $metadata = $this->_buildMetadata($response);
+        $answers = $this->_getAnswers($response);
+        $usage = $this->_getUsage($response);
+        $metadata = $this->_getMetadata($response);
 
         return new AIResponse(
             $response['id'] ?? '',
@@ -39,7 +39,7 @@ class ResponseMapper implements IResponseMapper
      * @param array $response
      * @return array
      */
-    private function _buildAnswers(array $response): array
+    private function _getAnswers(array $response): array
     {
         return array_map(
             fn($choice) => new AIAnswer(
@@ -58,7 +58,7 @@ class ResponseMapper implements IResponseMapper
      * @param array $response
      * @return Usage|null
      */
-    private function _buildUsage(array $response): ?Usage
+    private function _getUsage(array $response): ?Usage
     {
         if (!isset($response['usage'])) {
             return null;
@@ -77,7 +77,7 @@ class ResponseMapper implements IResponseMapper
      * @param array $response
      * @return Metadata
      */
-    private function _buildMetadata(array $response): Metadata
+    private function _getMetadata(array $response): Metadata
     {
         return new Metadata(
             $response['created'] ?? null,

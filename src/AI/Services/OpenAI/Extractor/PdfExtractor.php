@@ -17,7 +17,7 @@ class PdfExtractor implements IDocumentExtractor
     private const EXTENSION_PDF = 'pdf';
 
     /**
-     * Extract text content from a PDF file.
+     * Get text content from a PDF file.
      *
      * @param string $filePath Full path to the PDF file
      * @param string $mimeType MIME type of the file
@@ -25,7 +25,7 @@ class PdfExtractor implements IDocumentExtractor
      * @return string Extracted text content
      * @throws AIServiceException If extraction fails or library is not available
      */
-    public function extract(string $filePath, string $mimeType, string $extension): string
+    public function getFileContent(string $filePath, string $mimeType, string $extension): string
     {
         if (!class_exists('\Smalot\PdfParser\Parser')) {
             $msg = 'PDF extraction requires \'smalot/pdfparser\' package. '.

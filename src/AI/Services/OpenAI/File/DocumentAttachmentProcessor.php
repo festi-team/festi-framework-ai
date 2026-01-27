@@ -34,20 +34,20 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
     }
 
     /**
-     * Process a document file and extract its text content. 
-     * First checks for a registered extractor, then falls back to FileTypeChecker validation. 
+     * Process a document file and extract its text content.
+     * First checks for a registered extractor, then falls back to FileTypeChecker validation.
      * Supports custom extractors for file types not in the default list.
      *
      * @param string $filePath
      * @return array
      * @throws AIServiceException
      */
-    public function process(string $filePath): array
+    public function getFileContent(string $filePath): array
     {
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);
 
-        $fileInfo = $this->_fileInfoDetector->detect($filePath);
+        $fileInfo = $this->_fileInfoDetector->get($filePath);
         $mimeType = $fileInfo->getMimeType();
         $extension = $fileInfo->getExtension();
 
@@ -72,11 +72,11 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
         }
 
         try {
-            $extractedText = $extractor->extract($filePath, $mimeType, $extension);
+            $content = $extractor->getFileContent($filePath, $mimeType, $extension);
             $basename = basename($filePath);
             return [
                 'type' => 'text',
-                'text' => "\n\n--- Content from {$basename} ---\n{$extractedText}"
+                'text' => sprintf("\n\n--- Content from %s ---\n%s", $basename, $content)
             ];
         } catch (Throwable $exception) {
             $extractorClass = get_class($extractor);
