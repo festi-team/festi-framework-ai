@@ -48,7 +48,13 @@ class PdfExtractor implements IDocumentExtractor
 
             return $text;
         } catch (Throwable $exception) {
-            throw new AIServiceException(sprintf('Failed to extract text from PDF: %s', $exception->getMessage()), $filePath, 0, null, $exception);
+            throw new AIServiceException(
+                sprintf('Failed to extract text from PDF: %s', $exception->getMessage()),
+                $filePath,
+                0,
+                null,
+                $exception
+            );
         }
     }
 

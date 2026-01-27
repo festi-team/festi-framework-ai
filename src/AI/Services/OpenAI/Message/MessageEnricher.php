@@ -46,7 +46,10 @@ class MessageEnricher implements IMessageEnricher
 
         $this->_extractorRegistry = $extractorRegistry;
         $this->_imageProcessor = $imageProcessor ?? new ImageAttachmentProcessor($this->_fileInfoDetector);
-        $this->_documentProcessor = $documentProcessor ?? new DocumentAttachmentProcessor($this->_fileInfoDetector, $extractorRegistry);
+        $this->_documentProcessor = $documentProcessor ?? new DocumentAttachmentProcessor(
+            $this->_fileInfoDetector,
+            $extractorRegistry
+        );
     }
 
     /**
@@ -63,28 +66,31 @@ class MessageEnricher implements IMessageEnricher
             return $messages;
         }
 
-        return array_map(function ($message) use ($files) {
-            $contentParts = [
-                [
-                    'type' => 'text',
-                    'text' => $message['content']
-                ]
-            ];
+        return array_map(
+            function ($message) use ($files) {
+                $contentParts = [
+                    [
+                        'type' => 'text',
+                        'text' => $message['content']
+                    ]
+                ];
 
-            foreach ($files as $filePath) {
-                $fileContent = $this->_processFile($filePath);
-                if ($fileContent['type'] === 'text') {
-                    $contentParts[0]['text'] .= $fileContent['text'];
-                } else {
-                    $contentParts[] = $fileContent;
+                foreach ($files as $filePath) {
+                    $fileContent = $this->_processFile($filePath);
+                    if ($fileContent['type'] === 'text') {
+                        $contentParts[0]['text'] .= $fileContent['text'];
+                    } else {
+                        $contentParts[] = $fileContent;
+                    }
                 }
-            }
 
-            return [
-                'role'    => $message['role'],
-                'content' => $contentParts,
-            ];
-        }, $messages);
+                return [
+                    'role'    => $message['role'],
+                    'content' => $contentParts,
+                ];
+            },
+            $messages
+        );
     }
 
     /**
