@@ -157,7 +157,7 @@ class Prompt implements IPrompt
 
         if (!empty($data['snippets'])) {
             foreach ($data['snippets'] as $snippetData) {
-                $prompt->addSnippet(ISnippet::fromArray($snippetData));
+                $prompt->addSnippet(Snippet::fromArray($snippetData));
             }
         }
 

@@ -46,7 +46,7 @@ class OpenAIService implements IAIConnection
     /**
      * Ask a question to the OpenAI API and receive a response.
      *
-     * @param string $question
+     * @param IPrompt $prompt
      * @return AIResponse
      * @throws AIServiceException
      */

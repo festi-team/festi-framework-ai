@@ -63,15 +63,20 @@ class CurlTransport implements IHttpTransport
         if (curl_errno($ch)) {
             $error = curl_error($ch);
             curl_close($ch);
-            throw new AIServiceException(__('cURL error during request'), $url, 0, $error);
+            throw new AIServiceException(sprintf('cURL error during request: %s', $url), $url, 0, $error);
         }
 
         curl_close($ch);
 
         if ($httpCode !== 200 || !$response) {
             $decodedResponse = json_decode($response, true);
-            $responseMessage = $decodedResponse['error']['message'] ?? __('Unknown error');
-            throw new AIServiceException(__('Failed to process request'), $url, $httpCode, $responseMessage);
+            $responseMessage = $decodedResponse['error']['message'] ?? 'Unknown error';
+            throw new AIServiceException(
+                sprintf('Failed to process request: %s', $url),
+                $url,
+                $httpCode,
+                $responseMessage
+            );
         }
 
         return json_decode($response, true);

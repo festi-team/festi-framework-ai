@@ -316,6 +316,7 @@ return [
     // Expanded to reduce memory usage by excluding more directories
     'exclude_analysis_directory_list' => [
         'tests/',
+        'vendor/smalot/pdfparser/src/',
     ],
 
     // Enable this to enable checks of require/include statements referring to valid paths.
@@ -362,6 +363,7 @@ return [
     // your application should be included in this list.
     'directory_list' => [
         'src/',
+        'vendor/smalot/pdfparser/src/',
     ],
 
     // A list of individual files to include in analysis

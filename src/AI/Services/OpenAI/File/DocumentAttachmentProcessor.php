@@ -3,7 +3,6 @@
 namespace AI\Services\OpenAI\File;
 
 use AI\Exceptions\AIServiceException;
-use AI\Services\OpenAI\Extractor\IDocumentExtractor;
 use AI\Services\OpenAI\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\File\FileVerifier;
 use AI\Services\OpenAI\File\FileTypeChecker;
@@ -55,20 +54,20 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
         $extractor = $this->_extractorRegistry->getByMimeTypeAndExtension($mimeType, $extension);
 
         if ($extractor === null && !FileTypeChecker::isDocument($mimeType, $extension)) {
-            throw new AIServiceException(__('File is not a document: %s', $mimeType), $filePath);
+            throw new AIServiceException(sprintf('File is not a document: %s', $mimeType), $filePath);
         }
 
         if ($extractor === null) {
             $errorMessage = $this->_extractorRegistry->hasDefaultExtractor()
-                ? __('No document extractor registered for this file type.').
-                ' '.__('The default extractor supports: txt, csv, json, xml, md.')
-                : __('Please register a DocumentExtractor that supports %s files.', $extension);
+                ? 'No document extractor registered for this file type.'.
+                ' The default extractor supports: txt, csv, json, xml, md.'
+                : sprintf('Please register a DocumentExtractor that supports %s files.', $extension);
 
             throw new AIServiceException(
                 $errorMessage,
                 $filePath,
                 0,
-                __('File type: %s, Extension: %s', $mimeType, $extension)
+                sprintf('File type: %s, Extension: %s', $mimeType, $extension)
             );
         }
 
@@ -83,10 +82,10 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
             $extractorClass = get_class($extractor);
 
             throw new AIServiceException(
-                __('Document text extraction failed: %s', $exception->getMessage()),
+                sprintf('Document text extraction failed: %s', $exception->getMessage()),
                 $filePath,
                 0,
-                __('File type: %s, Extension: %s, Extractor: %s', $mimeType, $extension, $extractorClass)
+                sprintf('File type: %s, Extension: %s, Extractor: %s', $mimeType, $extension, $extractorClass)
             );
         }
     }

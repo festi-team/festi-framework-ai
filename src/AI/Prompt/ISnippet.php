@@ -10,4 +10,11 @@ interface ISnippet
      * @return string
      */
     public function format(): string;
+
+    /**
+     * Convert the snippet into an array representation for serialization.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array;
 }

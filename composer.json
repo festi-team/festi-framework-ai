@@ -36,6 +36,7 @@
     "phpunit/php-code-coverage": ">=9.2.8",
     "phpunit/phpcov": ">=8.2.0",
     "phan/phan": ">=5.3.1",
-    "squizlabs/php_codesniffer": ">=3.6.2"
+    "squizlabs/php_codesniffer": ">=3.6.2",
+    "smalot/pdfparser": "*"
   }
 }

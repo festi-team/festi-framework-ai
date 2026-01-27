@@ -2,6 +2,8 @@
 
 namespace AI\Services\OpenAI\Extractor;
 
+use AI\Exceptions\AIServiceException;
+
 /**
  * Interface for document text extractors.
  * Implementations should extract text content from various document file types.
@@ -15,7 +17,7 @@ interface IDocumentExtractor
      * @param string $mimeType MIME type of the file
      * @param string $extension File extension (lowercase)
      * @return string Extracted text content
-     * @throws \AI\Exceptions\AIServiceException If extraction fails
+     * @throws AIServiceException If extraction fails
      */
     public function extract(string $filePath, string $mimeType, string $extension): string;
 
