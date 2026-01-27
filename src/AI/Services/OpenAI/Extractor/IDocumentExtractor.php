@@ -15,7 +15,7 @@ interface IDocumentExtractor
      * @param string $mimeType MIME type of the file
      * @param string $extension File extension (lowercase)
      * @return string Extracted text content
-     * @throws \SystemException If extraction fails
+     * @throws \AI\Exceptions\AIServiceException If extraction fails
      */
     public function extract(string $filePath, string $mimeType, string $extension): string;
 

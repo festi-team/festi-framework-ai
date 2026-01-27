@@ -6,7 +6,6 @@ use AI\Exceptions\AIServiceException;
 use AI\Services\OpenAI\File\FileVerifier;
 use AI\Services\OpenAI\File\FileTypeChecker;
 use AI\Services\OpenAI\File\IFileInfoDetector;
-use SystemException;
 
 /**
  * Processor for image file attachments.
@@ -32,7 +31,6 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
      * @param string $filePath
      * @return array
      * @throws AIServiceException
-     * @throws SystemException
      */
     public function process(string $filePath): array
     {
@@ -44,7 +42,7 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
         $extension = $fileInfo->getExtension();
 
         if (!FileTypeChecker::isImage($mimeType, $extension)) {
-            throw new AIServiceException("File is not an image: {$mimeType}", $filePath);
+            throw new AIServiceException(sprintf('File is not an image: %s', $mimeType), $filePath);
         }
 
         $fileData = base64_encode(file_get_contents($filePath));

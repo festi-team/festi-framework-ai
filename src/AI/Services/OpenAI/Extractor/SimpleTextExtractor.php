@@ -2,8 +2,8 @@
 
 namespace AI\Services\OpenAI\Extractor;
 
+use AI\Exceptions\AIServiceException;
 use AI\Services\OpenAI\File\FileVerifier;
-use SystemException;
 
 /**
  * Default text extractor for plain text and text-based file formats.
@@ -42,7 +42,7 @@ class SimpleTextExtractor implements IDocumentExtractor
      * @param string $mimeType MIME type of the file
      * @param string $extension File extension (lowercase)
      * @return string Extracted text content
-     * @throws SystemException If file reading fails
+     * @throws AIServiceException If file reading fails
      */
     public function extract(string $filePath, string $mimeType, string $extension): string
     {
@@ -52,7 +52,7 @@ class SimpleTextExtractor implements IDocumentExtractor
         $content = file_get_contents($filePath);
 
         if ($content === false) {
-            throw new SystemException("Failed to read file: {$filePath}");
+            throw new AIServiceException(sprintf('Failed to read file: %s', $filePath), $filePath);
         }
 
         if (!mb_check_encoding($content, 'UTF-8')) {

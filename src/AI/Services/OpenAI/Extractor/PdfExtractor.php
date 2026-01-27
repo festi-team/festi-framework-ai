@@ -2,9 +2,9 @@
 
 namespace AI\Services\OpenAI\Extractor;
 
+use AI\Exceptions\AIServiceException;
 use AI\Services\OpenAI\File\FileVerifier;
 use Smalot\PdfParser\Parser;
-use SystemException;
 use Throwable;
 
 /**
@@ -23,15 +23,15 @@ class PdfExtractor implements IDocumentExtractor
      * @param string $mimeType MIME type of the file
      * @param string $extension File extension (lowercase)
      * @return string Extracted text content
-     * @throws SystemException If extraction fails or library is not available
+     * @throws AIServiceException If extraction fails or library is not available
      */
     public function extract(string $filePath, string $mimeType, string $extension): string
     {
         if (!class_exists('\Smalot\PdfParser\Parser')) {
-            throw new SystemException(
-                "PDF extraction requires 'smalot/pdfparser' package.".
-                "Install it with: composer require smalot/pdfparser"
-            );
+            $msg = 'PDF extraction requires \'smalot/pdfparser\' package. '.
+            'Install it with: composer require smalot/pdfparser';
+
+            throw new AIServiceException($msg, $filePath);
         }
 
         FileVerifier::verifyExists($filePath);
@@ -43,12 +43,12 @@ class PdfExtractor implements IDocumentExtractor
             $text = $pdf->getText();
 
             if (empty($text)) {
-                throw new SystemException('No text content found in PDF file: '.$filePath);
+                throw new AIServiceException(sprintf('No text content found in PDF file: %s', $filePath), $filePath);
             }
 
             return $text;
         } catch (Throwable $exception) {
-            throw new SystemException('Failed to extract text from PDF: '.$exception->getMessage(), 0, $exception);
+            throw new AIServiceException(sprintf('Failed to extract text from PDF: %s', $exception->getMessage()), $filePath, 0, null, $exception);
         }
     }
 

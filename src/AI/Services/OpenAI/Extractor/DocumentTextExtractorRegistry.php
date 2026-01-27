@@ -2,6 +2,8 @@
 
 namespace AI\Services\OpenAI\Extractor;
 
+use AI\Exceptions\InvalidExtractorException;
+
 /**
  * Registry for managing document extractors.
  * Auto-registers SimpleTextExtractor by default.
@@ -37,13 +39,16 @@ class DocumentTextExtractorRegistry implements IDocumentExtractorRegistry
      *
      * @param array $extractors
      * @return self
+     * @throws InvalidExtractorException If any array element is not an IDocumentExtractor instance
      */
     public function registerMultiple(array $extractors): self
     {
-        foreach ($extractors as $extractor) {
-            if ($extractor instanceof IDocumentExtractor) {
-                $this->register($extractor);
+        foreach ($extractors as $index => $extractor) {
+            if (!($extractor instanceof IDocumentExtractor)) {
+                $type = is_object($extractor) ? get_class($extractor) : gettype($extractor);
+                throw new InvalidExtractorException($index, 'IDocumentExtractor', $type);
             }
+            $this->register($extractor);
         }
 
         return $this;

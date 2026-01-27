@@ -197,7 +197,7 @@ $results = $processor->processAllBills();
 
 ### Document File Processing
 
-The `OpenAIClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF and DOCX files, you can register optional extractors.
+The `OpenAIClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF files, you can register optional extractors.
 
 #### Default Text Extractor
 
@@ -228,47 +228,34 @@ $response = $service->ask($prompt);
 echo $response->getAnswer()->getContent();
 ```
 
-#### Custom Extractors for PDF and DOCX
+#### Custom Extractors for PDF
 
-For PDF and DOCX files, you need to install optional dependencies and register extractors:
+For PDF files, you need to install optional dependencies and register extractors:
 
 **1. Install optional dependencies:**
 
 ```bash
 # For PDF files
 composer require smalot/pdfparser
-
-# For DOCX files
-composer require phpoffice/phpword
 ```
 
-**2. Register extractors:**
+**2. Register extractor:**
 
 ```php
 use AI\Services\OpenAI\Extractor\PdfExtractor;
-use AI\Services\OpenAI\Extractor\DocxExtractor;
 
 $client = new OpenAIClient($config);
 
 // Register PDF extractor
 $client->registerDocumentExtractor(new PdfExtractor());
 
-// Register DOCX extractor
-$client->registerDocumentExtractor(new DocxExtractor());
-
-// Or register both at once
-$client->registerDocumentExtractors([
-    new PdfExtractor(),
-    new DocxExtractor()
-]);
-
 $service = new OpenAIService($config, $client);
 $service->connect();
 
-// Now PDF and DOCX files work!
+// Now PDF files work!
 $prompt = (new Prompt())
     ->addCondition("Extract key points from this document:")
-    ->addFile('report.pdf'); // or .docx
+    ->addFile('report.pdf');
 
 $response = $service->ask($prompt);
 ```
@@ -360,7 +347,7 @@ If extraction fails, the error includes details about the file type, MIME type, 
 
 **Documents** (default extractor supports):
 - `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
-- `pdf`, `docx`, `doc`, `xls`, `xlsx` (require custom extractors)
+- `pdf` (requires custom extractor)
 
 **Custom file types:**
 - Any file type can be supported by registering a custom extractor. The system will automatically route files to your custom extractor even if the extension is not in the default list.

@@ -111,6 +111,6 @@ class MessageEnricher implements IMessageEnricher
             return $this->_documentProcessor->process($filePath);
         }
 
-        throw new AIServiceException('Unsupported file type: '.$mimeType, $filePath);
+        throw new AIServiceException(__('Unsupported file type: %s', $mimeType), $filePath);
     }
 }
