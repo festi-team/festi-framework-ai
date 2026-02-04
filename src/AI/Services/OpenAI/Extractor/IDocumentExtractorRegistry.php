@@ -34,30 +34,9 @@ interface IDocumentExtractorRegistry
     public function getByMimeTypeAndExtension(string $mimeType, string $extension): ?IDocumentExtractor;
 
     /**
-     * Disable the default extractor and remove it from registered extractors.
-     *
-     * @return self For method chaining
-     */
-    public function disableDefaultExtractor(): self;
-
-    /**
-     * Enable the default extractor and add it if not present.
-     *
-     * @return self For method chaining
-     */
-    public function enableDefaultExtractor(): self;
-
-    /**
-     * Clear all registered document extractors and disable default extractor.
+     * Clear all registered document extractors.
      *
      * @return self For method chaining
      */
     public function clear(): self;
-
-    /**
-     * Check if default extractor is enabled.
-     *
-     * @return bool True if default extractor is enabled
-     */
-    public function hasDefaultExtractor(): bool;
 }

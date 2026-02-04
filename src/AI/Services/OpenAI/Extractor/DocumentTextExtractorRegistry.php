@@ -6,15 +6,14 @@ use AI\Exceptions\InvalidExtractorException;
 
 /**
  * Registry for managing document extractors.
- * Auto-registers SimpleTextExtractor by default.
+ * Registers SimpleTextExtractor and PdfExtractor by default.
  */
 class DocumentTextExtractorRegistry implements IDocumentExtractorRegistry
 {
     private array $_extractors = [];
-    private bool $_useDefaultExtractor = true;
 
     /**
-     * Initialize registry with default SimpleTextExtractor.
+     * Initialize registry with SimpleTextExtractor and PdfExtractor.
      */
     public function __construct()
     {
@@ -74,77 +73,14 @@ class DocumentTextExtractorRegistry implements IDocumentExtractorRegistry
     }
 
     /**
-     * Disable the default extractor and remove it from registered extractors.
-     *
-     * @return self
-     */
-    public function disableDefaultExtractor(): self
-    {
-        $this->_useDefaultExtractor = false;
-
-        $this->_extractors = array_filter(
-            $this->_extractors,
-            function ($extractor) {
-                return !($extractor instanceof SimpleTextExtractor);
-            }
-        );
-
-        return $this;
-    }
-
-    /**
-     * Enable the default extractor and add it if not present.
-     *
-     * @return self
-     */
-    public function enableDefaultExtractor(): self
-    {
-        $this->_useDefaultExtractor = true;
-
-        if (!$this->_hasExtractorOfType(SimpleTextExtractor::class)) {
-            $this->register(new SimpleTextExtractor());
-        }
-
-        return $this;
-    }
-
-    /**
-     * Clear all registered document extractors and disable default extractor.
+     * Clear all registered document extractors.
      *
      * @return self
      */
     public function clear(): self
     {
         $this->_extractors = [];
-        $this->_useDefaultExtractor = false;
 
         return $this;
-    }
-
-    /**
-     * Check if default extractor is enabled.
-     *
-     * @return bool
-     */
-    public function hasDefaultExtractor(): bool
-    {
-        return $this->_useDefaultExtractor;
-    }
-
-    /**
-     * Check if an extractor of the specified class type is registered.
-     *
-     * @param string $className
-     * @return bool
-     */
-    private function _hasExtractorOfType(string $className): bool
-    {
-        foreach ($this->_extractors as $extractor) {
-            if (get_class($extractor) === $className) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

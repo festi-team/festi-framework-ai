@@ -3,23 +3,31 @@
 namespace AI\Services\OpenAI\File;
 
 /**
- * File information object containing MIME type and extension.
+ * File information (MIME type and extension) from a path.
  */
 class FileInfo
 {
     private string $_mimeType;
     private string $_extension;
 
-    /**
-     * Initialize file information.
-     *
-     * @param string $mimeType
-     * @param string $extension
-     */
     public function __construct(string $mimeType, string $extension)
     {
         $this->_mimeType = $mimeType;
         $this->_extension = $extension;
+    }
+
+    /**
+     * Detect MIME type and extension for a file path.
+     *
+     * @param string $filePath
+     * @return self
+     */
+    public static function fromPath(string $filePath): self
+    {
+        return new self(
+            mime_content_type($filePath),
+            strtolower((string) pathinfo($filePath, PATHINFO_EXTENSION))
+        );
     }
 
     /**
@@ -40,5 +48,23 @@ class FileInfo
     public function getExtension(): string
     {
         return $this->_extension;
+    }
+
+    /**
+     * Whether the given MIME type and extension are an image (for routing/validation).
+     *
+     * @param string $mimeType
+     * @param string $extension
+     * @return bool
+     */
+    public static function isImage(string $mimeType, string $extension): bool
+    {
+        $mimes = [
+            'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
+            'image/webp', 'image/bmp',
+        ];
+        $exts = ['jpeg', 'jpg', 'png', 'gif', 'webp', 'bmp'];
+
+        return in_array($mimeType, $mimes) || in_array(strtolower($extension), $exts);
     }
 }

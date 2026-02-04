@@ -132,30 +132,6 @@ class OpenAIClient implements IOpenAIClient
     }
 
     /**
-     * Disable the default extractor. Convenience method that delegates to the extractor registry.
-     *
-     * @return self
-     */
-    public function disableDefaultExtractor(): self
-    {
-        $this->_extractorRegistry->disableDefaultExtractor();
-
-        return $this;
-    }
-
-    /**
-     * Enable the default extractor. Convenience method that delegates to the extractor registry.
-     *
-     * @return self
-     */
-    public function enableDefaultExtractor(): self
-    {
-        $this->_extractorRegistry->enableDefaultExtractor();
-
-        return $this;
-    }
-
-    /**
      * Clear all registered document extractors. Convenience method that delegates to the extractor registry.
      *
      * @return self

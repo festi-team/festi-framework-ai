@@ -4,8 +4,6 @@ namespace AI\Services\OpenAI\File;
 
 use AI\Exceptions\AIServiceException;
 use AI\Services\OpenAI\File\FileVerifier;
-use AI\Services\OpenAI\File\FileTypeChecker;
-use AI\Services\OpenAI\File\IFileInfoDetector;
 
 /**
  * Processor for image file attachments.
@@ -13,17 +11,6 @@ use AI\Services\OpenAI\File\IFileInfoDetector;
  */
 class ImageAttachmentProcessor implements IFileAttachmentProcessor
 {
-    private IFileInfoDetector $_fileInfoDetector;
-
-    /**
-     * Initialize image attachment processor.
-     *
-     * @param IFileInfoDetector $fileInfoDetector
-     */
-    public function __construct(IFileInfoDetector $fileInfoDetector)
-    {
-        $this->_fileInfoDetector = $fileInfoDetector;
-    }
 
     /**
      * Process an image file and return its base64-encoded representation.
@@ -37,11 +24,11 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);
 
-        $fileInfo = $this->_fileInfoDetector->get($filePath);
+        $fileInfo = FileInfo::fromPath($filePath);
         $mimeType = $fileInfo->getMimeType();
         $extension = $fileInfo->getExtension();
 
-        if (!FileTypeChecker::isImage($mimeType, $extension)) {
+        if (!FileInfo::isImage($mimeType, $extension)) {
             throw new AIServiceException(sprintf('File is not an image: %s', $mimeType), $filePath);
         }
 
