@@ -56,7 +56,26 @@ class SimpleTextExtractor implements IDocumentExtractor
         }
 
         if (!mb_check_encoding($content, 'UTF-8')) {
-            $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content) ?: 'UTF-8');
+            $detectedEncoding = mb_detect_encoding(
+                $content, 
+                ['UTF-8', 'ISO-8859-1', 'Windows-1252', 'ASCII'], 
+                true
+            ) ?: 'ISO-8859-1';
+        
+            $converted = iconv(
+                $detectedEncoding,
+                'UTF-8//IGNORE',
+                $content
+            );
+        
+            if ($converted === false) {
+                throw new AIServiceException(
+                    sprintf('Failed to convert file encoding from %s to UTF-8: %s', $detectedEncoding, $filePath),
+                    $filePath
+                );
+            }
+        
+            $content = $converted;
         }
 
         return $content;
