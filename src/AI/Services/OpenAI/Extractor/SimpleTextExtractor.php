@@ -61,23 +61,23 @@ class SimpleTextExtractor implements IDocumentExtractor
         if (!mb_check_encoding($content, 'UTF-8')) {
             $detectedEncoding = mb_detect_encoding(
                 $content,
-                self::ENCODING_DETECTION_LIST,
+                static::ENCODING_DETECTION_LIST,
                 true
-            ) ?: self::ENCODING_FALLBACK;
-        
+            ) ?: static::ENCODING_FALLBACK;
+
             $converted = iconv(
                 $detectedEncoding,
                 'UTF-8//IGNORE',
                 $content
             );
-        
+
             if ($converted === false) {
                 throw new AIServiceException(
                     sprintf('Failed to convert file encoding from %s to UTF-8: %s', $detectedEncoding, $filePath),
                     $filePath
                 );
             }
-        
+
             $content = $converted;
         }
 

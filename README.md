@@ -84,7 +84,7 @@ class BillProcessor
         $this->imagesDir = $projectRoot . 'bills/images/';
         $this->processedDir = $projectRoot . 'bills/processed/';
         $this->dataDir = $projectRoot . 'bills/data/';
-        
+
         $this->initializeServices();
     }
 
@@ -111,7 +111,7 @@ class BillProcessor
     {
         // Generate unique ID
         $id = uniqid('bill_');
-        
+
         // Process image
         $image = $this->imageManager->make($imagePath);
         $processedPath = $this->processedDir . $id . '.jpg';
@@ -151,7 +151,7 @@ class BillProcessor
     {
         $results = [];
         $files = glob($this->imagesDir . '*.{jpg,jpeg,png}', GLOB_BRACE);
-        
+
         foreach ($files as $file) {
             try {
                 $result = $this->processBill($file);
@@ -168,7 +168,7 @@ class BillProcessor
                 ];
             }
         }
-        
+
         return $results;
     }
 }
@@ -205,6 +205,8 @@ The `SimpleTextExtractor` is automatically registered and supports common text f
 
 - **Extensions**: `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
 - **MIME Types**: `text/plain`, `text/csv`, `application/json`, `text/xml`, `application/xml`, `text/markdown`, `text/x-log`
+
+**Encoding:** Content is normalized to UTF-8. If the file is not valid UTF-8, encoding is detected from `UTF-8`, `ISO-8859-1`, `Windows-1252`, and `ASCII` (fallback: `ISO-8859-1`), then converted with `iconv(…, 'UTF-8//IGNORE', …)`. Invalid characters are dropped. If conversion fails, `AIServiceException` is thrown.
 
 Text files work immediately without any configuration:
 
