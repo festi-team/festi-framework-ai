@@ -290,7 +290,7 @@ use AI\Services\OpenAI\Extractor\IDocumentExtractor;
 
 class CustomExtractor implements IDocumentExtractor
 {
-    public function extract(string $filePath, string $mimeType, string $extension): string
+    public function getFileContent(string $filePath, string $mimeType, string $extension): string
     {
         // Your extraction logic here
         return $extractedText;
@@ -298,38 +298,40 @@ class CustomExtractor implements IDocumentExtractor
 
     public function isSupportFileType(string $mimeType, string $extension): bool
     {
-        // Return true if this extractor handles the file type
         return $extension === 'custom' || $mimeType === 'application/custom';
     }
 }
 
-// Register it
 $client->registerDocumentExtractor(new CustomExtractor());
 ```
 
 **Custom extractors with new extensions:**
 
-Custom extractors work with any file extension. Documents are routed to the document processor only when a registered extractor supports the file type (by MIME/extension).
+Custom extractors work with any file extension. If a registered extractor supports the file type (by MIME/extension), its extracted text is sent as a "text" part. If no extractor matches, the file is sent as a "file" part (base64) and the LLM reads it server-side.
 
 **Extractor priority:**
 
 Extractors are checked in registration order. The first extractor that returns `true` from `isSupportFileType()` will be used. Register more specific extractors before general ones.
 
-#### Error Handling
+#### When no extractor is registered
 
-If no extractor is found for a document file, the error message includes supported types and the requested extension/MIME. If extraction fails, the error includes file type, MIME type, and extractor class.
+Non-image files without a matching extractor are still sent: the file is read as raw bytes, base64-encoded, and added as a content part with `type: "file"` so the OpenAI API / LLM reads it server-side (e.g. PDFs via the [File inputs](https://platform.openai.com/docs/guides/pdf-files) flow). No extraction is done in PHP.
 
-#### Supported File Types
+#### Error handling
 
-**Images** (automatically supported):
+Errors are thrown only when the file cannot be read, or when a registered extractor fails during extraction. The exception includes file path, MIME/extension, and (for extraction failures) the extractor class.
+
+#### Supported file types
+
+**Images** (sent as base64 image_url):
 - `jpeg`, `jpg`, `png`, `gif`, `webp`, `bmp`
 
-**Documents** (default extractor supports):
-- `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
-- `pdf` (requires custom extractor)
+**Documents with default extractors** (text extracted in PHP and sent as "text" part):
+- **SimpleTextExtractor:** `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
+- **PdfExtractor:** `pdf` (requires `smalot/pdfparser`)
 
-**Custom file types:**
-- Any file type can be supported by registering a custom extractor; routing is based on the registry only.
+**Documents with no extractor:**
+- Sent as `type: "file"` (base64); the LLM reads them server-side. Any other file type falls into this category unless you register a custom extractor.
 
 
 ### Ollama

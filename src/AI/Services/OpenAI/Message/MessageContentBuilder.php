@@ -116,12 +116,6 @@ class MessageContentBuilder implements IMessageContentBuilder
             return $this->_imageProcessor->getFileContent($filePath);
         }
 
-        $extractor = $this->_extractorRegistry->getByMimeTypeAndExtension($mimeType, $extension);
-
-        if ($extractor !== null) {
-            return $this->_documentProcessor->getFileContent($filePath);
-        }
-
-        throw new AIServiceException(sprintf('Unsupported file type: %s', $mimeType), $filePath);
+        return $this->_documentProcessor->getFileContent($filePath);
     }
 }
