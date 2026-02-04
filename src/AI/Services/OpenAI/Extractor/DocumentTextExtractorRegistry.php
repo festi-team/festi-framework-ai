@@ -19,6 +19,7 @@ class DocumentTextExtractorRegistry implements IDocumentExtractorRegistry
     public function __construct()
     {
         $this->register(new SimpleTextExtractor());
+        $this->register(new PdfExtractor());
     }
 
     /**
