@@ -59,12 +59,9 @@ class FileInfo
      */
     public static function isImage(string $mimeType, string $extension): bool
     {
-        $mimes = [
-            'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
-            'image/webp', 'image/bmp',
-        ];
-        $exts = ['jpeg', 'jpg', 'png', 'gif', 'webp', 'bmp'];
+        $mimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+        $extensions = ['jpeg', 'jpg', 'png', 'gif', 'webp', 'bmp'];
 
-        return in_array($mimeType, $mimes) || in_array(strtolower($extension), $exts);
+        return in_array($mimeType, $mimes) || in_array(strtolower($extension), $extensions);
     }
 }

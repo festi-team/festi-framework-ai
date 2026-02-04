@@ -14,5 +14,5 @@ interface IMessageContentBuilder
      * @param array $files Array of file paths
      * @return array Messages with file content
      */
-    public function buildWithFiles(array $messages, array $files): array;
+    public function getPreparedWithFiles(array $messages, array $files): array;
 }

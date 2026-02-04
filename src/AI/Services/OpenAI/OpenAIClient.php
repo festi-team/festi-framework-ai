@@ -19,7 +19,7 @@ class OpenAIClient implements IOpenAIClient
     private IAIConfig $_config;
     private IHttpTransport $_transport;
     private IDocumentExtractorRegistry $_extractorRegistry;
-    private IMessageContentBuilder $_messageEnricher;
+    private IMessageContentBuilder $_messageContentBuilder;
     private IResponseConverter $_responseConverter;
 
     /**
@@ -28,21 +28,21 @@ class OpenAIClient implements IOpenAIClient
      * @param IAIConfig $config
      * @param IHttpTransport|null $transport
      * @param IDocumentExtractorRegistry|null $extractorRegistry
-     * @param IMessageContentBuilder|null $messageEnricher
+     * @param IMessageContentBuilder|null $messageContentBuilder
      * @param IResponseConverter|null $responseConverter
      */
     public function __construct(
         IAIConfig $config,
         ?IHttpTransport $transport = null,
         ?IDocumentExtractorRegistry $extractorRegistry = null,
-        ?IMessageContentBuilder $messageEnricher = null,
+        ?IMessageContentBuilder $messageContentBuilder = null,
         ?IResponseConverter $responseConverter = null
     )
     {
         $this->_config = $config;
         $this->_transport = $transport ?? new CurlTransport($config);
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
-        $this->_messageEnricher = $messageEnricher ?? new MessageContentBuilder();
+        $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder();
         $this->_responseConverter = $responseConverter ?? new ResponseConverter();
     }
 
@@ -94,7 +94,7 @@ class OpenAIClient implements IOpenAIClient
      */
     public function chatCompletions(array $messages, string $model, array $files = []): AIResponse
     {
-        $enhancedMessages = $this->_messageEnricher->buildWithFiles($messages, $files);
+        $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles($messages, $files);
         $response = $this->_sendChatRequest($model, $enhancedMessages);
 
         return $this->_responseConverter->convert($response);

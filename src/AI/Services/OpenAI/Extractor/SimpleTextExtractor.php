@@ -11,6 +11,9 @@ use AI\Services\OpenAI\File\FileVerifier;
  */
 class SimpleTextExtractor implements IDocumentExtractor
 {
+    private const ENCODING_DETECTION_LIST = ['UTF-8', 'ISO-8859-1', 'Windows-1252', 'ASCII'];
+    private const ENCODING_FALLBACK = 'ISO-8859-1';
+
     private array $_supportedExtensions = [
         'txt',
         'csv',
@@ -57,10 +60,10 @@ class SimpleTextExtractor implements IDocumentExtractor
 
         if (!mb_check_encoding($content, 'UTF-8')) {
             $detectedEncoding = mb_detect_encoding(
-                $content, 
-                ['UTF-8', 'ISO-8859-1', 'Windows-1252', 'ASCII'], 
+                $content,
+                self::ENCODING_DETECTION_LIST,
                 true
-            ) ?: 'ISO-8859-1';
+            ) ?: self::ENCODING_FALLBACK;
         
             $converted = iconv(
                 $detectedEncoding,

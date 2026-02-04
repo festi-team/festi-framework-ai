@@ -48,7 +48,7 @@ class MessageContentBuilder implements IMessageContentBuilder
      * @param array $files
      * @return array
      */
-    public function buildWithFiles(array $messages, array $files): array
+    public function getPreparedWithFiles(array $messages, array $files): array
     {
         if (empty($files)) {
             return $messages;
