@@ -11,31 +11,31 @@ use AI\Utils\File\FileVerifier;
  */
 class SimpleTextExtractor implements IDocumentExtractor
 {
-    private const ENCODING_DETECTION_LIST = ['UTF-8', 'ISO-8859-1', 'Windows-1252', 'ASCII'];
+    private const ENCODING_DETECTION_LIST = ['ASCII', 'ISO-8859-1', 'UTF-8', 'Windows-1252'];
     private const ENCODING_FALLBACK = 'ISO-8859-1';
 
     private array $_supportedExtensions = [
-        'txt',
-        'csv',
-        'json',
-        'xml',
-        'md',
-        'markdown',
-        'log',
-        'ini',
         'conf',
+        'csv',
+        'ini',
+        'json',
+        'log',
+        'markdown',
+        'md',
+        'txt',
+        'xml',
         'yaml',
         'yml'
     ];
 
     private array $_supportedMimeTypes = [
-        'text/plain',
-        'text/csv',
         'application/json',
-        'text/xml',
         'application/xml',
+        'text/csv',
         'text/markdown',
-        'text/x-log'
+        'text/plain',
+        'text/x-log',
+        'text/xml'
     ];
 
     /**
@@ -58,30 +58,11 @@ class SimpleTextExtractor implements IDocumentExtractor
             throw new AIServiceException(sprintf('Failed to read file: %s', $filePath), 'N/A');
         }
 
-        if (!mb_check_encoding($content, 'UTF-8')) {
-            $detectedEncoding = mb_detect_encoding(
-                $content,
-                static::ENCODING_DETECTION_LIST,
-                true
-            ) ?: static::ENCODING_FALLBACK;
-
-            $converted = iconv(
-                $detectedEncoding,
-                'UTF-8//IGNORE',
-                $content
-            );
-
-            if ($converted === false) {
-                throw new AIServiceException(
-                    sprintf('Failed to convert file encoding from %s to UTF-8: %s', $detectedEncoding, $filePath),
-                    'N/A'
-                );
-            }
-
-            $content = $converted;
+        if (mb_check_encoding($content, 'UTF-8')) {
+            return $content;
         }
 
-        return $content;
+        return $this->_convertToUtf8($content, $filePath);
     }
 
     /**
@@ -128,5 +109,33 @@ class SimpleTextExtractor implements IDocumentExtractor
         }
 
         return $this;
+    }
+
+    /**
+     * Convert file content from detected encoding to UTF-8.
+     *
+     * @param string $content Raw file content
+     * @param string $filePath File path (for error messages)
+     * @return string UTF-8 content
+     * @throws AIServiceException If conversion fails
+     */
+    private function _convertToUtf8(string $content, string $filePath): string
+    {
+        $detectedEncoding = mb_detect_encoding(
+            $content,
+            static::ENCODING_DETECTION_LIST,
+            true
+        ) ?: static::ENCODING_FALLBACK;
+
+        $converted = iconv($detectedEncoding, 'UTF-8//IGNORE', $content);
+
+        if ($converted === false) {
+            throw new AIServiceException(
+                sprintf('Failed to convert file encoding from %s to UTF-8: %s', $detectedEncoding, $filePath),
+                'N/A'
+            );
+        }
+
+        return $converted;
     }
 }

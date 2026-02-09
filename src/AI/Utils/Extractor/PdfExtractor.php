@@ -39,7 +39,7 @@ class PdfExtractor implements IDocumentExtractor
 
         try {
             $parser = new Parser();
-            $pdf = $parser->parseFile($filePath);
+            $pdf  = $parser->parseFile($filePath);
             $text = $pdf->getText();
 
             if (empty($text)) {

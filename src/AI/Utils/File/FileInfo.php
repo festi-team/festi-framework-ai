@@ -24,8 +24,14 @@ class FileInfo
      */
     public static function fromPath(string $filePath): self
     {
+        $mimeType = mime_content_type($filePath);
+
+        if ($mimeType === false) {
+            $mimeType = 'application/octet-stream';
+        }
+
         return new self(
-            mime_content_type($filePath),
+            $mimeType,
             strtolower((string) pathinfo($filePath, PATHINFO_EXTENSION))
         );
     }
