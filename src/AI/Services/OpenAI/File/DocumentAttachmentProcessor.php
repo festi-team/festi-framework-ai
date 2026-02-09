@@ -75,13 +75,13 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
      */
     private function _getFilePart(string $filePath, string $mimeType, string $basename): ContentPart
     {
-        $bytes = file_get_contents($filePath);
+        $result = file_get_contents($filePath);
 
-        if ($bytes === false) {
+        if ($result === false) {
             throw new AIServiceException('File could not be read', 'N/A');
         }
 
-        $fileData = 'data:'.$mimeType.';base64,'.base64_encode($bytes);
+        $fileData = 'data:'.$mimeType.';base64,'.base64_encode($result);
 
         return ContentPart::file($basename, $fileData);
     }

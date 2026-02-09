@@ -2,7 +2,7 @@
 
 namespace AI\Services\OpenAI\Message;
 
-use InvalidArgumentException;
+use AI\Exceptions\AIServiceException;
 
 /**
  * Value object for OpenAI chat message.
@@ -10,6 +10,9 @@ use InvalidArgumentException;
  */
 class ChatMessage
 {
+    private const FIELD_ROLE    = 'role';
+    private const FIELD_CONTENT = 'content';
+
     public function __construct(
         private readonly string $_role,
         private readonly mixed $_content
@@ -22,15 +25,16 @@ class ChatMessage
      *
      * @param array{role: string, content: string|array} $data
      * @return self
-     * @throws InvalidArgumentException
+     * @throws AIServiceException
      */
     public static function fromArray(array $data): self
     {
-        if (!isset($data['role']) || !array_key_exists('content', $data)) {
-            throw new InvalidArgumentException('Message must have "role" and "content" keys');
+        if (!isset($data[static::FIELD_ROLE]) || !array_key_exists(static::FIELD_CONTENT, $data)) {
+            $msg = 'Message must have "'.static::FIELD_ROLE.'" and "'.static::FIELD_CONTENT.'" keys';
+            throw new AIServiceException($msg, 'N/A');
         }
 
-        return new self((string) $data['role'], $data['content']);
+        return new self((string) $data[static::FIELD_ROLE], $data[static::FIELD_CONTENT]);
     }
 
     public function getRole(): string
@@ -54,8 +58,8 @@ class ChatMessage
     public function toArray(): array
     {
         return [
-            'role' => $this->_role,
-            'content' => $this->_content,
+            static::FIELD_ROLE    => $this->_role,
+            static::FIELD_CONTENT => $this->_content,
         ];
     }
 }

@@ -10,6 +10,18 @@ use AI\Exceptions\AIServiceException;
  */
 class ContentPart
 {
+    private const TYPE_TEXT = 'text';
+    private const TYPE_IMAGE_URL = 'image_url';
+    private const TYPE_FILE = 'file';
+    private const FIELD_TYPE = 'type';
+    private const FIELD_TEXT = 'text';
+    private const FIELD_IMAGE_URL = 'image_url';
+    private const FIELD_URL = 'url';
+    private const FIELD_FILE = 'file';
+    private const FIELD_FILENAME = 'filename';
+    private const FIELD_FILE_DATA = 'file_data';
+    private const ENDPOINT_NA = 'N/A';
+
     public function __construct(
         private readonly string $_type,
         private readonly array $_data
@@ -35,11 +47,12 @@ class ContentPart
      */
     public function getText(): string
     {
-        if ($this->_type !== 'text') {
-            throw new AIServiceException('Cannot get text from non-text ContentPart (type: '.$this->_type.')', 'N/A');
+        if ($this->_type !== static::TYPE_TEXT) {
+            $msg = 'Cannot get text from non-text ContentPart (type: '.$this->_type.')';
+            throw new AIServiceException($msg, static::ENDPOINT_NA);
         }
 
-        return $this->_data['text'];
+        return $this->_data[static::FIELD_TEXT];
     }
 
     /**
@@ -50,12 +63,12 @@ class ContentPart
      */
     public function getImageUrl(): string
     {
-        if ($this->_type !== 'image_url') {
+        if ($this->_type !== static::TYPE_IMAGE_URL) {
             $msg = 'Cannot get image URL from non-image ContentPart (type: '.$this->_type.')';
-            throw new AIServiceException($msg, 'N/A');
+            throw new AIServiceException($msg, static::ENDPOINT_NA);
         }
 
-        return $this->_data['image_url']['url'];
+        return $this->_data[static::FIELD_IMAGE_URL][static::FIELD_URL];
     }
 
     /**
@@ -66,12 +79,12 @@ class ContentPart
      */
     public function getFileName(): string
     {
-        if ($this->_type !== 'file') {
+        if ($this->_type !== static::TYPE_FILE) {
             $msg = 'Cannot get file name from non-file ContentPart (type: '.$this->_type.')';
-            throw new AIServiceException($msg, 'N/A');
+            throw new AIServiceException($msg, static::ENDPOINT_NA);
         }
 
-        return $this->_data['file']['filename'];
+        return $this->_data[static::FIELD_FILE][static::FIELD_FILENAME];
     }
 
     /**
@@ -82,12 +95,12 @@ class ContentPart
      */
     public function getFileData(): string
     {
-        if ($this->_type !== 'file') {
+        if ($this->_type !== static::TYPE_FILE) {
             $msg = 'Cannot get file data from non-file ContentPart (type: '.$this->_type.')';
-            throw new AIServiceException($msg, 'N/A');
+            throw new AIServiceException($msg, static::ENDPOINT_NA);
         }
 
-        return $this->_data['file']['file_data'];
+        return $this->_data[static::FIELD_FILE][static::FIELD_FILE_DATA];
     }
 
     /**
@@ -97,7 +110,7 @@ class ContentPart
      */
     public function toArray(): array
     {
-        return array_merge(['type' => $this->_type], $this->_data);
+        return array_merge([static::FIELD_TYPE => $this->_type], $this->_data);
     }
 
     /**
@@ -108,7 +121,7 @@ class ContentPart
      */
     public static function text(string $text): self
     {
-        return new self('text', ['text' => $text]);
+        return new self(static::TYPE_TEXT, [static::FIELD_TEXT => $text]);
     }
 
     /**
@@ -119,7 +132,10 @@ class ContentPart
      */
     public static function imageUrl(string $url): self
     {
-        return new self('image_url', ['image_url' => ['url' => $url]]);
+        return new self(
+            static::TYPE_IMAGE_URL,
+            [static::FIELD_IMAGE_URL => [static::FIELD_URL => $url]]
+        );
     }
 
     /**
@@ -131,6 +147,9 @@ class ContentPart
      */
     public static function file(string $filename, string $fileData): self
     {
-        return new self('file', ['file' => ['filename' => $filename, 'file_data' => $fileData]]);
+        return new self(
+            static::TYPE_FILE,
+            [static::FIELD_FILE => [static::FIELD_FILENAME => $filename, static::FIELD_FILE_DATA => $fileData]]
+        );
     }
 }
