@@ -39,7 +39,7 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
         $mimeType = $fileInfo->getMimeType();
         $extension = $fileInfo->getExtension();
 
-        $extractor = $this->_extractorRegistry->getByMimeTypeAndExtension($mimeType, $extension);
+        $extractor = $this->_extractorRegistry->find($mimeType, $extension);
         $basename = basename($filePath);
 
         if ($extractor === null) {

@@ -31,7 +31,7 @@ interface IDocumentExtractorRegistry
      * @param string $extension File extension
      * @return IDocumentExtractor|null The first matching extractor, or null if none found
      */
-    public function getByMimeTypeAndExtension(string $mimeType, string $extension): ?IDocumentExtractor;
+    public function find(string $mimeType, string $extension): ?IDocumentExtractor;
 
     /**
      * Clear all registered document extractors.

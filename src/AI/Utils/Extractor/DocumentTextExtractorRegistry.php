@@ -61,7 +61,7 @@ class DocumentTextExtractorRegistry implements IDocumentExtractorRegistry
      * @param string $extension
      * @return IDocumentExtractor|null
      */
-    public function getByMimeTypeAndExtension(string $mimeType, string $extension): ?IDocumentExtractor
+    public function find(string $mimeType, string $extension): ?IDocumentExtractor
     {
         foreach ($this->_extractors as $extractor) {
             if ($extractor->isSupportFileType($mimeType, $extension)) {
