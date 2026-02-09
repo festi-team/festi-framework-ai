@@ -36,4 +36,21 @@ class AIAnswer
     {
         return $this->finishReason;
     }
+
+    /**
+     * Convert to array for JSON serialization.
+     *
+     * @return array
+     */
+    public function toArray(): array
+    {
+        return [
+            'index' => $this->index,
+            'message' => [
+                'content' => $this->content,
+                'role' => $this->role,
+            ],
+            'finish_reason' => $this->finishReason,
+        ];
+    }
 }

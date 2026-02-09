@@ -29,4 +29,18 @@ class Usage
     {
         return $this->totalTokens;
     }
+
+    /**
+     * Convert to array for JSON serialization.
+     *
+     * @return array
+     */
+    public function toArray(): array
+    {
+        return [
+            'prompt_tokens' => $this->promptTokens,
+            'completion_tokens' => $this->completionTokens,
+            'total_tokens' => $this->totalTokens,
+        ];
+    }
 }
