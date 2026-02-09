@@ -7,6 +7,7 @@ use AI\Response\AIResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
+use AI\Services\OpenAI\Message\ChatMessage;
 use AI\Services\OpenAI\Message\IMessageContentBuilder;
 use AI\Services\OpenAI\Message\MessageContentBuilder;
 use AI\Services\OpenAI\Response\IResponseConverter;
@@ -87,7 +88,7 @@ class OpenAIClient implements IOpenAIClient
     /**
      * Perform a chat completion request with optional file attachments.
      *
-     * @param array $messages
+     * @param ChatMessage[] $messages
      * @param string $model
      * @param array $files
      * @return AIResponse
@@ -142,7 +143,7 @@ class OpenAIClient implements IOpenAIClient
      * Send a chat completion request to the OpenAI API.
      *
      * @param string $model
-     * @param array $messages
+     * @param ChatMessage[] $messages
      * @return array
      */
     private function _sendChatRequest(string $model, array $messages): array
@@ -150,9 +151,11 @@ class OpenAIClient implements IOpenAIClient
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();
 
+        $messagesPayload = array_map(fn(ChatMessage $m) => $m->toArray(), $messages);
+
         $data = [
             'model' => $model,
-            'messages' => $messages,
+            'messages' => $messagesPayload,
         ];
 
         return $this->request($endpoint, $headers, $data, 'POST');

@@ -10,9 +10,9 @@ interface IMessageContentBuilder
     /**
      * Build message content with files.
      *
-     * @param array $messages Original messages
+     * @param ChatMessage[] $messages Original messages
      * @param array $files Array of file paths
-     * @return array Messages with file content
+     * @return ChatMessage[] Messages with file content
      */
     public function getPreparedWithFiles(array $messages, array $files): array;
 }

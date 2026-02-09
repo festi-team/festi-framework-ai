@@ -4,6 +4,7 @@ namespace AI\Services;
 
 use AI\Prompt\IPrompt;
 use AI\Services\OpenAI\IOpenAIClient;
+use AI\Services\OpenAI\Message\ChatMessage;
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
 use AI\Exceptions\AIServiceException;
@@ -60,7 +61,7 @@ class OpenAIService implements IAIConnection
         }
 
         $messages = [
-            ['role' => 'user', 'content' => (string) $prompt],
+            new ChatMessage('user', (string) $prompt),
         ];
 
         return $this->_client->chatCompletions($messages, $this->_config->getModelId(), $prompt->getFiles());

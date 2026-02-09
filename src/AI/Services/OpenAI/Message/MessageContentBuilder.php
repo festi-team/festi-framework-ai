@@ -44,9 +44,9 @@ class MessageContentBuilder implements IMessageContentBuilder
      * Build message content with files.
      * Processes files and adds them to message content as text or image_url parts.
      *
-     * @param array $messages
+     * @param ChatMessage[] $messages
      * @param array $files
-     * @return array
+     * @return ChatMessage[]
      */
     public function getPreparedWithFiles(array $messages, array $files): array
     {
@@ -55,7 +55,7 @@ class MessageContentBuilder implements IMessageContentBuilder
         }
 
         return array_map(
-            fn($message) => $this->_getPreparedWithContentParts($message, $files),
+            fn(ChatMessage $message) => $this->_getPreparedWithContentParts($message, $files),
             $messages
         );
     }
@@ -63,13 +63,13 @@ class MessageContentBuilder implements IMessageContentBuilder
     /**
      * Assemble content parts for a single message with file attachments.
      *
-     * @param array $message
+     * @param ChatMessage $message
      * @param array $files
-     * @return array
+     * @return ChatMessage
      */
-    private function _getPreparedWithContentParts(array $message, array $files): array
+    private function _getPreparedWithContentParts(ChatMessage $message, array $files): ChatMessage
     {
-        $textContent = $message['content'];
+        $textContent = is_string($message->getContent()) ? $message->getContent() : '';
         $nonTextParts = [];
 
         foreach ($files as $filePath) {
@@ -92,10 +92,7 @@ class MessageContentBuilder implements IMessageContentBuilder
 
         $contentParts = array_merge($contentParts, $nonTextParts);
 
-        return [
-            'role'    => $message['role'],
-            'content' => $contentParts,
-        ];
+        return new ChatMessage($message->getRole(), $contentParts);
     }
 
     /**
