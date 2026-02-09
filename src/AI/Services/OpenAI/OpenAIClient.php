@@ -131,18 +131,6 @@ class OpenAIClient implements IOpenAIClient
     }
 
     /**
-     * Clear all registered document extractors. Convenience method that delegates to the extractor registry.
-     *
-     * @return self
-     */
-    public function clearDocumentExtractors(): self
-    {
-        $this->_extractorRegistry->clear();
-
-        return $this;
-    }
-
-    /**
      * Send a chat completion request to the OpenAI API.
      *
      * @param string $model

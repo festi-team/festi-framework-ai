@@ -124,13 +124,16 @@ class OpenAIChatResponse
         return [
             self::FIELD_ID                 => $this->_id,
             self::FIELD_MODEL              => $this->_model,
-            self::FIELD_CHOICES            => array_map(fn(AIAnswer $a) => $a->toArray(), $this->_answers),
+            self::FIELD_CHOICES => array_map(
+                fn(AIAnswer $answer) => $this->_answerToChoiceFormat($answer),
+                $this->_answers
+            ),
             self::FIELD_USAGE              => $this->_usage !== null ? $this->_usage->toArray() : null,
             self::FIELD_CREATED            => $this->_metadata->getCreated(),
             self::FIELD_SYSTEM_FINGERPRINT => $this->_metadata->getSystemFingerprint(),
         ];
     }
-    
+
     /**
      * Parse and validate raw API response.
      *
@@ -246,6 +249,18 @@ class OpenAIChatResponse
             && isset($part[self::FIELD_TYPE])
             && $part[self::FIELD_TYPE] === self::FIELD_TEXT
             && isset($part[self::FIELD_TEXT]);
+    }
+
+    private function _answerToChoiceFormat(AIAnswer $answer): array
+    {
+        return [
+            self::FIELD_INDEX => $answer->getIndex(),
+            self::FIELD_MESSAGE => [
+                self::FIELD_CONTENT => $answer->getContent(),
+                self::FIELD_ROLE => $answer->getRole(),
+            ],
+            self::FIELD_FINISH_REASON => $answer->getFinishReason(),
+        ];
     }
 
     /**

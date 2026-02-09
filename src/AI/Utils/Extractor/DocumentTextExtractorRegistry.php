@@ -71,16 +71,4 @@ class DocumentTextExtractorRegistry implements IDocumentExtractorRegistry
 
         return null;
     }
-
-    /**
-     * Clear all registered document extractors.
-     *
-     * @return self
-     */
-    public function clear(): self
-    {
-        $this->_extractors = [];
-
-        return $this;
-    }
 }

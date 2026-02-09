@@ -51,7 +51,8 @@ class ContentPart
     public function getImageUrl(): string
     {
         if ($this->_type !== 'image_url') {
-            throw new AIServiceException('Cannot get image URL from non-image ContentPart (type: '.$this->_type.')', 'N/A');
+            $msg = 'Cannot get image URL from non-image ContentPart (type: '.$this->_type.')';
+            throw new AIServiceException($msg, 'N/A');
         }
 
         return $this->_data['image_url']['url'];
@@ -66,7 +67,8 @@ class ContentPart
     public function getFileName(): string
     {
         if ($this->_type !== 'file') {
-            throw new AIServiceException('Cannot get file name from non-file ContentPart (type: '.$this->_type.')', 'N/A');
+            $msg = 'Cannot get file name from non-file ContentPart (type: '.$this->_type.')';
+            throw new AIServiceException($msg, 'N/A');
         }
 
         return $this->_data['file']['filename'];
@@ -81,7 +83,8 @@ class ContentPart
     public function getFileData(): string
     {
         if ($this->_type !== 'file') {
-            throw new AIServiceException('Cannot get file data from non-file ContentPart (type: '.$this->_type.')', 'N/A');
+            $msg = 'Cannot get file data from non-file ContentPart (type: '.$this->_type.')';
+            throw new AIServiceException($msg, 'N/A');
         }
 
         return $this->_data['file']['file_data'];

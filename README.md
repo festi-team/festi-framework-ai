@@ -277,12 +277,6 @@ $response = $service->ask($prompt);
 
 #### Advanced Usage
 
-**Clear all extractors:**
-
-```php
-$client->clearDocumentExtractors();
-```
-
 **Create custom extractors:**
 
 Implement the `IDocumentExtractor` interface:

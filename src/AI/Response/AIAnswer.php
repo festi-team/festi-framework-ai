@@ -38,18 +38,16 @@ class AIAnswer
     }
 
     /**
-     * Convert to array for JSON serialization.
+     * Convert to provider-agnostic array for serialization.
      *
-     * @return array
+     * @return array{index: int, content: string, role: string, finish_reason: ?string}
      */
     public function toArray(): array
     {
         return [
-            'index' => $this->index,
-            'message' => [
-                'content' => $this->content,
-                'role' => $this->role,
-            ],
+            'index'         => $this->index,
+            'content'       => $this->content,
+            'role'          => $this->role,
             'finish_reason' => $this->finishReason,
         ];
     }

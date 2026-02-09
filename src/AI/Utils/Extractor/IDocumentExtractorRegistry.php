@@ -32,11 +32,4 @@ interface IDocumentExtractorRegistry
      * @return IDocumentExtractor|null The first matching extractor, or null if none found
      */
     public function find(string $mimeType, string $extension): ?IDocumentExtractor;
-
-    /**
-     * Clear all registered document extractors.
-     *
-     * @return self For method chaining
-     */
-    public function clear(): self;
 }
