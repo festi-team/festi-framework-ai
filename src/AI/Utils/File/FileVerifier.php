@@ -1,6 +1,6 @@
 <?php
 
-namespace AI\Services\OpenAI\File;
+namespace AI\Utils\File;
 
 use AI\Exceptions\AIServiceException;
 

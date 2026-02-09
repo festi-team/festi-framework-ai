@@ -4,9 +4,9 @@ namespace AI\Services\OpenAI;
 
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
-use AI\Services\OpenAI\Extractor\IDocumentExtractor;
-use AI\Services\OpenAI\Extractor\IDocumentExtractorRegistry;
-use AI\Services\OpenAI\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtractor;
+use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Message\IMessageContentBuilder;
 use AI\Services\OpenAI\Message\MessageContentBuilder;
 use AI\Services\OpenAI\Response\IResponseConverter;

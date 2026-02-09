@@ -3,8 +3,9 @@
 namespace AI\Services\OpenAI\File;
 
 use AI\Exceptions\AIServiceException;
-use AI\Services\OpenAI\Extractor\IDocumentExtractorRegistry;
-use AI\Services\OpenAI\File\FileVerifier;
+use AI\Utils\Extractor\IDocumentExtractorRegistry;
+use AI\Utils\File\FileInfo;
+use AI\Utils\File\FileVerifier;
 use Throwable;
 
 /**

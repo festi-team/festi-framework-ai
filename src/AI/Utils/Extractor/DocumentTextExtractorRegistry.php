@@ -1,6 +1,6 @@
 <?php
 
-namespace AI\Services\OpenAI\Extractor;
+namespace AI\Utils\Extractor;
 
 use AI\Exceptions\InvalidExtractorException;
 

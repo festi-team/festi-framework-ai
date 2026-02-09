@@ -3,7 +3,8 @@
 namespace AI\Services\OpenAI\File;
 
 use AI\Exceptions\AIServiceException;
-use AI\Services\OpenAI\File\FileVerifier;
+use AI\Utils\File\FileInfo;
+use AI\Utils\File\FileVerifier;
 
 /**
  * Processor for image file attachments.

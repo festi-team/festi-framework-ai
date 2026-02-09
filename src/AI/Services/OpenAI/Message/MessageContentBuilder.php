@@ -3,12 +3,12 @@
 namespace AI\Services\OpenAI\Message;
 
 use AI\Exceptions\AIServiceException;
-use AI\Services\OpenAI\Extractor\DocumentTextExtractorRegistry;
+use AI\Services\OpenAI\File\DocumentAttachmentProcessor;
 use AI\Services\OpenAI\File\IFileAttachmentProcessor;
 use AI\Services\OpenAI\File\ImageAttachmentProcessor;
-use AI\Services\OpenAI\File\DocumentAttachmentProcessor;
-use AI\Services\OpenAI\File\FileInfo;
-use AI\Services\OpenAI\Extractor\IDocumentExtractorRegistry;
+use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtractorRegistry;
+use AI\Utils\File\FileInfo;
 
 /**
  * Builds message content with file attachments.

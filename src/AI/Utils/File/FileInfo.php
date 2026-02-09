@@ -1,6 +1,6 @@
 <?php
 
-namespace AI\Services\OpenAI\File;
+namespace AI\Utils\File;
 
 /**
  * File information (MIME type and extension) from a path.

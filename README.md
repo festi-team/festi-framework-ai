@@ -244,7 +244,7 @@ composer require smalot/pdfparser
 **2. Register extractor:**
 
 ```php
-use AI\Services\OpenAI\Extractor\PdfExtractor;
+use AI\Utils\Extractor\PdfExtractor;
 
 $client = new OpenAIClient($config);
 
@@ -288,7 +288,7 @@ $client->clearDocumentExtractors();
 Implement the `IDocumentExtractor` interface:
 
 ```php
-use AI\Services\OpenAI\Extractor\IDocumentExtractor;
+use AI\Utils\Extractor\IDocumentExtractor;
 
 class CustomExtractor implements IDocumentExtractor
 {

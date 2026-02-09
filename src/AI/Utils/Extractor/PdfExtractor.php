@@ -1,9 +1,9 @@
 <?php
 
-namespace AI\Services\OpenAI\Extractor;
+namespace AI\Utils\Extractor;
 
 use AI\Exceptions\AIServiceException;
-use AI\Services\OpenAI\File\FileVerifier;
+use AI\Utils\File\FileVerifier;
 use Smalot\PdfParser\Parser;
 use Throwable;
 
