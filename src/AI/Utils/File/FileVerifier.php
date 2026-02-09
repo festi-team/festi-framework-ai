@@ -19,7 +19,7 @@ class FileVerifier
     public static function verifyExists(string $filePath): void
     {
         if (!file_exists($filePath)) {
-            throw new AIServiceException(sprintf('File does not exist: %s', $filePath), $filePath);
+            throw new AIServiceException(sprintf('File does not exist: %s', $filePath), 'N/A');
         }
     }
 
@@ -32,7 +32,7 @@ class FileVerifier
     public static function verifyReadable(string $filePath): void
     {
         if (!is_readable($filePath)) {
-            throw new AIServiceException(sprintf('File is not readable: %s', $filePath), $filePath);
+            throw new AIServiceException(sprintf('File is not readable: %s', $filePath), 'N/A');
         }
     }
 }

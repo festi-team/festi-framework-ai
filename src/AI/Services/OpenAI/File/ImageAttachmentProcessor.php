@@ -3,6 +3,7 @@
 namespace AI\Services\OpenAI\File;
 
 use AI\Exceptions\AIServiceException;
+use AI\Services\OpenAI\Message\ContentPart;
 use AI\Utils\File\FileInfo;
 use AI\Utils\File\FileVerifier;
 
@@ -17,10 +18,10 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
      * Process an image file and return its base64-encoded representation.
      *
      * @param string $filePath
-     * @return array
+     * @return ContentPart
      * @throws AIServiceException
      */
-    public function getFileContent(string $filePath): array
+    public function getFileContent(string $filePath): ContentPart
     {
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);
@@ -30,16 +31,12 @@ class ImageAttachmentProcessor implements IFileAttachmentProcessor
         $extension = $fileInfo->getExtension();
 
         if (!FileInfo::isImage($mimeType, $extension)) {
-            throw new AIServiceException(sprintf('File is not an image: %s', $mimeType), $filePath);
+            throw new AIServiceException(sprintf('File is not an image: %s', $mimeType), 'N/A');
         }
 
         $fileData = base64_encode(file_get_contents($filePath));
+        $dataUrl = sprintf('data:%s;base64,%s', $mimeType, $fileData);
 
-        return [
-            'type'      => 'image_url',
-            'image_url' => [
-                'url' => sprintf('data:%s;base64,%s', $mimeType, $fileData),
-            ],
-        ];
+        return ContentPart::imageUrl($dataUrl);
     }
 }

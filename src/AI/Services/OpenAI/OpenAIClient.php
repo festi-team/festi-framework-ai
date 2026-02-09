@@ -4,14 +4,13 @@ namespace AI\Services\OpenAI;
 
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
+use AI\Services\OpenAI\Response\OpenAIChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Message\ChatMessage;
 use AI\Services\OpenAI\Message\IMessageContentBuilder;
 use AI\Services\OpenAI\Message\MessageContentBuilder;
-use AI\Services\OpenAI\Response\IResponseConverter;
-use AI\Services\OpenAI\Response\ResponseConverter;
 use AI\Services\OpenAI\Transport\IHttpTransport;
 use AI\Services\OpenAI\Transport\CurlTransport;
 
@@ -21,7 +20,6 @@ class OpenAIClient implements IOpenAIClient
     private IHttpTransport $_transport;
     private IDocumentExtractorRegistry $_extractorRegistry;
     private IMessageContentBuilder $_messageContentBuilder;
-    private IResponseConverter $_responseConverter;
 
     /**
      * Initialize OpenAI client with configuration and optional dependencies.
@@ -30,21 +28,18 @@ class OpenAIClient implements IOpenAIClient
      * @param IHttpTransport|null $transport
      * @param IDocumentExtractorRegistry|null $extractorRegistry
      * @param IMessageContentBuilder|null $messageContentBuilder
-     * @param IResponseConverter|null $responseConverter
      */
     public function __construct(
         IAIConfig $config,
         ?IHttpTransport $transport = null,
         ?IDocumentExtractorRegistry $extractorRegistry = null,
-        ?IMessageContentBuilder $messageContentBuilder = null,
-        ?IResponseConverter $responseConverter = null
+        ?IMessageContentBuilder $messageContentBuilder = null
     )
     {
         $this->_config = $config;
         $this->_transport = $transport ?? new CurlTransport($config);
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder();
-        $this->_responseConverter = $responseConverter ?? new ResponseConverter();
     }
 
     /**
@@ -98,7 +93,15 @@ class OpenAIClient implements IOpenAIClient
         $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles($messages, $files);
         $response = $this->_sendChatRequest($model, $enhancedMessages);
 
-        return $this->_responseConverter->convert($response);
+         $openAIChatResponse = OpenAIChatResponse::fromArray($response);
+
+        return new AIResponse(
+            $openAIChatResponse->getID(),
+            $openAIChatResponse->getModel(),
+            $openAIChatResponse->getAnswers(),
+            $openAIChatResponse->getUsage(),
+            $openAIChatResponse->getMetadata()
+        );
     }
 
     /**

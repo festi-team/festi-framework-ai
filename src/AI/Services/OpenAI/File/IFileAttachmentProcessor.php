@@ -3,6 +3,7 @@
 namespace AI\Services\OpenAI\File;
 
 use AI\Exceptions\AIServiceException;
+use AI\Services\OpenAI\Message\ContentPart;
 
 /**
  * Interface for processing file attachments.
@@ -14,9 +15,8 @@ interface IFileAttachmentProcessor
      * Process a file and return a content part.
      *
      * @param string $filePath Path to the file
-     * @return array Content part array (e.g., ['type' => 'text', 'text' => '...']
-     * or ['type' => 'image_url', 'image_url' => [...]])
+     * @return ContentPart Content part (text, image_url, or file)
      * @throws AIServiceException If processing fails
      */
-    public function getFileContent(string $filePath): array;
+    public function getFileContent(string $filePath): ContentPart;
 }

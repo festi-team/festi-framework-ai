@@ -31,7 +31,7 @@ class PdfExtractor implements IDocumentExtractor
             $msg = 'PDF extraction requires \'smalot/pdfparser\' package. '.
             'Install it with: composer require smalot/pdfparser';
 
-            throw new AIServiceException($msg, $filePath);
+            throw new AIServiceException($msg, 'N/A');
         }
 
         FileVerifier::verifyExists($filePath);
@@ -43,14 +43,14 @@ class PdfExtractor implements IDocumentExtractor
             $text = $pdf->getText();
 
             if (empty($text)) {
-                throw new AIServiceException(sprintf('No text content found in PDF file: %s', $filePath), $filePath);
+                throw new AIServiceException(sprintf('No text content found in PDF file: %s', $filePath), 'N/A');
             }
 
             return $text;
         } catch (Throwable $exception) {
             throw new AIServiceException(
                 sprintf('Failed to extract text from PDF: %s', $exception->getMessage()),
-                $filePath,
+                'N/A',
                 0,
                 null,
                 $exception

@@ -55,7 +55,7 @@ class SimpleTextExtractor implements IDocumentExtractor
         $content = file_get_contents($filePath);
 
         if ($content === false) {
-            throw new AIServiceException(sprintf('Failed to read file: %s', $filePath), $filePath);
+            throw new AIServiceException(sprintf('Failed to read file: %s', $filePath), 'N/A');
         }
 
         if (!mb_check_encoding($content, 'UTF-8')) {
@@ -74,7 +74,7 @@ class SimpleTextExtractor implements IDocumentExtractor
             if ($converted === false) {
                 throw new AIServiceException(
                     sprintf('Failed to convert file encoding from %s to UTF-8: %s', $detectedEncoding, $filePath),
-                    $filePath
+                    'N/A'
                 );
             }
 

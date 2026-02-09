@@ -74,10 +74,10 @@ class MessageContentBuilder implements IMessageContentBuilder
 
         foreach ($files as $filePath) {
             $fileContent = $this->_getPreparedFileContent($filePath);
-            if ($fileContent['type'] === 'text') {
-                $textContent .= $fileContent['text'];
+            if ($fileContent->getType() === 'text') {
+                $textContent .= $fileContent->getText();
             } else {
-                $nonTextParts[] = $fileContent;
+                $nonTextParts[] = $fileContent->toArray();
             }
         }
 
@@ -100,10 +100,10 @@ class MessageContentBuilder implements IMessageContentBuilder
      *  Checks for custom extractors first to support custom file types.
      *
      * @param string $filePath
-     * @return array
+     * @return ContentPart
      * @throws AIServiceException
      */
-    private function _getPreparedFileContent(string $filePath): array
+    private function _getPreparedFileContent(string $filePath): ContentPart
     {
         $fileInfo = FileInfo::fromPath($filePath);
         $mimeType = $fileInfo->getMimeType();
