@@ -3,7 +3,7 @@
 namespace AI\Services\Ollama;
 
 use AI\Prompt\IPrompt;
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 
 interface IOllamaClient
 {
@@ -30,9 +30,9 @@ interface IOllamaClient
      * Perform a chat request with the Ollama API.
      *
      * @param IPrompt $prompt
-     * @return AiResponse
+     * @return AIResponse
      */
-    public function chat(IPrompt $prompt): AiResponse;
+    public function chat(IPrompt $prompt): AIResponse;
 
     /**
      * Retrieve available models from the API.

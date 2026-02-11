@@ -5,7 +5,7 @@ namespace AI\Services;
 use AI\Prompt\IPrompt;
 use AI\Services\Ollama\IOllamaClient;
 use AI\Config\IAIConfig;
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 use AI\Exceptions\AIServiceException;
 
 class OllamaService implements IAIConnection
@@ -38,7 +38,7 @@ class OllamaService implements IAIConnection
         return $this->isConnected;
     }
 
-    public function ask(IPrompt $prompt): AiResponse
+    public function ask(IPrompt $prompt): AIResponse
     {
         if (!$this->isConnected) {
             throw new AIServiceException(

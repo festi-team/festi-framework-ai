@@ -91,12 +91,15 @@ class Prompt implements IPrompt
         $formattedSnippets = implode("\n\n", $snippets);
 
         // Prepare the final content using the template
-        return strtr($this->_template ?? '{conditions} {snippets} {resultFormat}', [
-            '{role}' => $this->_role ?? 'a developer',
-            '{conditions}' => $conditions,
-            '{snippets}' => $formattedSnippets,
-            '{resultFormat}' => $this->_resultFormat ?? 'a clear and concise explanation',
-        ]);
+        return strtr(
+            $this->_template ?? '{conditions} {snippets} {resultFormat}',
+            [
+                '{role}' => $this->_role ?? 'a developer',
+                '{conditions}' => $conditions,
+                '{snippets}' => $formattedSnippets,
+                '{resultFormat}' => $this->_resultFormat ?? 'a clear and concise explanation',
+            ]
+        );
     }
 
     /**
@@ -118,11 +121,11 @@ class Prompt implements IPrompt
 
         $json = json_encode($data, JSON_PRETTY_PRINT);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new RuntimeException("Failed to serialize prompt: " . json_last_error_msg());
+            throw new RuntimeException('Failed to serialize prompt: '.json_last_error_msg());
         }
 
         if (file_put_contents($filePath, $json) === false) {
-            throw new RuntimeException("Failed to write prompt to file: {$filePath}");
+            throw new RuntimeException('Failed to write prompt to file: '.$filePath);
         }
     }
 
@@ -136,14 +139,14 @@ class Prompt implements IPrompt
     public static function loadFromFile(string $filePath): Prompt
     {
         if (!file_exists($filePath) || !is_readable($filePath)) {
-            throw new RuntimeException("File not found or not readable: {$filePath}");
+            throw new RuntimeException('File not found or not readable: '.$filePath);
         }
 
         $json = file_get_contents($filePath);
         $data = json_decode($json, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new RuntimeException("Failed to parse prompt file: " . json_last_error_msg());
+            throw new RuntimeException('Failed to parse prompt file: '.json_last_error_msg());
         }
 
         $prompt = new self();
@@ -154,7 +157,7 @@ class Prompt implements IPrompt
 
         if (!empty($data['snippets'])) {
             foreach ($data['snippets'] as $snippetData) {
-                $prompt->addSnippet(ISnippet::fromArray($snippetData));
+                $prompt->addSnippet(Snippet::fromArray($snippetData));
             }
         }
 
@@ -164,7 +167,7 @@ class Prompt implements IPrompt
     public function addFile(string $filePath): self
     {
         if (!file_exists($filePath) || !is_readable($filePath)) {
-            throw new RuntimeException("Image not found or not readable: {$filePath}");
+            throw new RuntimeException('Image not found or not readable: '.$filePath);
         }
 
         $this->_files[] = $filePath;

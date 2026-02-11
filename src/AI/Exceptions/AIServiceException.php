@@ -3,6 +3,7 @@
 namespace AI\Exceptions;
 
 use Exception;
+use Throwable;
 
 class AIServiceException extends Exception
 {
@@ -11,7 +12,11 @@ class AIServiceException extends Exception
     private string $endpoint;
 
     public function __construct(
-        string $message, string $endpoint, int $httpCode = 0, ?string $apiError = null, ?Exception $previous = null
+        string $message,
+        string $endpoint,
+        int $httpCode = 0,
+        ?string $apiError = null,
+        ?Throwable $previous = null
     )
     {
         $this->httpCode = $httpCode;

@@ -22,7 +22,7 @@ $config = new AIConfig($modelId, $apiKey, $orgId);
 
 var_dump($config);
 
-$connector = new OpenAiService($config, new OpenAiClient($config));
+$connector = new OpenAIService($config, new OpenAIClient($config));
 
 $connector->connect();
 
@@ -73,7 +73,7 @@ class BillProcessor
     private string $imagesDir;
     private string $processedDir;
     private string $dataDir;
-    private OpenAiService $aiService;
+    private OpenAIService $aiService;
     private ImageManager $imageManager;
     private Writer $csvWriter;
 
@@ -84,7 +84,7 @@ class BillProcessor
         $this->imagesDir = $projectRoot . 'bills/images/';
         $this->processedDir = $projectRoot . 'bills/processed/';
         $this->dataDir = $projectRoot . 'bills/data/';
-        
+
         $this->initializeServices();
     }
 
@@ -96,7 +96,7 @@ class BillProcessor
             $this->config['ai']['api_key'],
             $this->config['ai']['org_id']
         );
-        $this->aiService = new OpenAiService($aiConfig, new OpenAiClient($aiConfig));
+        $this->aiService = new OpenAIService($aiConfig, new OpenAIClient($aiConfig));
         $this->aiService->connect();
 
         // Initialize Image Manager
@@ -111,7 +111,7 @@ class BillProcessor
     {
         // Generate unique ID
         $id = uniqid('bill_');
-        
+
         // Process image
         $image = $this->imageManager->make($imagePath);
         $processedPath = $this->processedDir . $id . '.jpg';
@@ -151,7 +151,7 @@ class BillProcessor
     {
         $results = [];
         $files = glob($this->imagesDir . '*.{jpg,jpeg,png}', GLOB_BRACE);
-        
+
         foreach ($files as $file) {
             try {
                 $result = $this->processBill($file);
@@ -168,7 +168,7 @@ class BillProcessor
                 ];
             }
         }
-        
+
         return $results;
     }
 }
@@ -194,6 +194,140 @@ $result = $processor->processBill('bills/images/example_bill.jpg');
 // Process all bills in directory
 $results = $processor->processAllBills();
 ```
+
+### Document File Processing
+
+The `OpenAIClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF files, you can register optional extractors.
+
+#### Default Text Extractor
+
+The `SimpleTextExtractor` is automatically registered and supports common text file formats:
+
+- **Extensions**: `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
+- **MIME Types**: `text/plain`, `text/csv`, `application/json`, `text/xml`, `application/xml`, `text/markdown`, `text/x-log`
+
+**Encoding:** Content is normalized to UTF-8. If the file is not valid UTF-8, encoding is detected from `UTF-8`, `ISO-8859-1`, `Windows-1252`, and `ASCII` (fallback: `ISO-8859-1`), then converted with `iconv(…, 'UTF-8//IGNORE', …)`. Invalid characters are dropped. If conversion fails, `AIServiceException` is thrown.
+
+Text files work immediately without any configuration:
+
+```php
+use AI\Config\AIConfig;
+use AI\Services\OpenAIService;
+use AI\Services\OpenAI\OpenAIClient;
+use AI\Prompt\Prompt;
+
+$config = new AIConfig($modelId, $apiKey, $orgId);
+$client = new OpenAIClient($config);
+$service = new OpenAIService($config, $client);
+$service->connect();
+
+// Process a text file - works automatically!
+$prompt = (new Prompt())
+    ->addCondition("Summarize the content of this file:")
+    ->addFile('document.txt'); // or .csv, .json, .xml, .md, etc.
+
+$response = $service->ask($prompt);
+echo $response->getAnswer()->getContent();
+```
+
+#### Custom Extractors for PDF
+
+For PDF files, you need to install optional dependencies and register extractors:
+
+**1. Install optional dependencies:**
+
+```bash
+# For PDF files
+composer require smalot/pdfparser
+```
+
+**2. Register extractor:**
+
+```php
+use AI\Utils\Extractor\PdfExtractor;
+
+$client = new OpenAIClient($config);
+
+// Register PDF extractor
+$client->registerDocumentExtractor(new PdfExtractor());
+
+$service = new OpenAIService($config, $client);
+$service->connect();
+
+// Now PDF files work!
+$prompt = (new Prompt())
+    ->addCondition("Extract key points from this document:")
+    ->addFile('report.pdf');
+
+$response = $service->ask($prompt);
+```
+
+#### Mixing Images and Documents
+
+You can mix images and document files in the same request:
+
+```php
+$prompt = (new Prompt())
+    ->addCondition("Compare the information in the image with the document:")
+    ->addFile('screenshot.png')  // Image file
+    ->addFile('report.pdf');     // Document file
+
+$response = $service->ask($prompt);
+```
+
+#### Advanced Usage
+
+**Create custom extractors:**
+
+Implement the `IDocumentExtractor` interface:
+
+```php
+use AI\Utils\Extractor\IDocumentExtractor;
+
+class CustomExtractor implements IDocumentExtractor
+{
+    public function getFileContent(string $filePath, string $mimeType, string $extension): string
+    {
+        // Your extraction logic here
+        return $extractedText;
+    }
+
+    public function isSupportFileType(string $mimeType, string $extension): bool
+    {
+        return $extension === 'custom' || $mimeType === 'application/custom';
+    }
+}
+
+$client->registerDocumentExtractor(new CustomExtractor());
+```
+
+**Custom extractors with new extensions:**
+
+Custom extractors work with any file extension. If a registered extractor supports the file type (by MIME/extension), its extracted text is sent as a "text" part. If no extractor matches, the file is sent as a "file" part (base64) and the LLM reads it server-side.
+
+**Extractor priority:**
+
+Extractors are checked in registration order. The first extractor that returns `true` from `isSupportFileType()` will be used. Register more specific extractors before general ones.
+
+#### When no extractor is registered
+
+Non-image files without a matching extractor are still sent: the file is read as raw bytes, base64-encoded, and added as a content part with `type: "file"` so the OpenAI API / LLM reads it server-side (e.g. PDFs via the [File inputs](https://platform.openai.com/docs/guides/pdf-files) flow). No extraction is done in PHP.
+
+#### Error handling
+
+Errors are thrown only when the file cannot be read, or when a registered extractor fails during extraction. The exception includes file path, MIME/extension, and (for extraction failures) the extractor class.
+
+#### Supported file types
+
+**Images** (sent as base64 image_url):
+- `jpeg`, `jpg`, `png`, `gif`, `webp`, `bmp`
+
+**Documents with default extractors** (text extracted in PHP and sent as "text" part):
+- **SimpleTextExtractor:** `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
+- **PdfExtractor:** `pdf` (requires `smalot/pdfparser`)
+
+**Documents with no extractor:**
+- Sent as `type: "file"` (base64); the LLM reads them server-side. Any other file type falls into this category unless you register a custom extractor.
 
 
 ### Ollama

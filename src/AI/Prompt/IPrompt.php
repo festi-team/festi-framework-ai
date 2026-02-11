@@ -42,7 +42,8 @@ interface IPrompt
     /**
      * Set the desired result format for the prompt output.
      *
-     * @param string $resultFormat The format in which the result should be returned (e.g., "JSON", "Code", "Plain text").
+     * @param string $resultFormat The format in which the result should be
+     * returned (e.g., "JSON", "Code", "Plain text").
      * @return IPrompt The current instance for method chaining.
      */
     public function setResultFormat(string $resultFormat): IPrompt;

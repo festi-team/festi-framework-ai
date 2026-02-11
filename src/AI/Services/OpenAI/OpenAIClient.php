@@ -1,145 +1,167 @@
 <?php
 
-
 namespace AI\Services\OpenAI;
 
 use AI\Config\IAIConfig;
-use AI\Exceptions\AIServiceException;
-use AI\Response\AIAnswer;
-use AI\Response\AiResponse;
-use AI\Response\Metadata;
-use AI\Response\Usage;
+use AI\Response\AIResponse;
+use AI\Services\OpenAI\Response\OpenAIChatResponse;
+use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtractor;
+use AI\Utils\Extractor\IDocumentExtractorRegistry;
+use AI\Services\OpenAI\Message\ChatMessage;
+use AI\Services\OpenAI\Message\IMessageContentBuilder;
+use AI\Services\OpenAI\Message\MessageContentBuilder;
+use AI\Services\OpenAI\Transport\IHttpTransport;
+use AI\Services\OpenAI\Transport\CurlTransport;
 
-class OpenAiClient implements IOpenAIClient
+class OpenAIClient implements IOpenAIClient
 {
-    private IAIConfig $config;
+    private IAIConfig $_config;
+    private IHttpTransport $_transport;
+    private IDocumentExtractorRegistry $_extractorRegistry;
+    private IMessageContentBuilder $_messageContentBuilder;
 
-    public function __construct(IAIConfig $config)
+    /**
+     * Initialize OpenAI client with configuration and optional dependencies.
+     *
+     * @param IAIConfig $config
+     * @param IHttpTransport|null $transport
+     * @param IDocumentExtractorRegistry|null $extractorRegistry
+     * @param IMessageContentBuilder|null $messageContentBuilder
+     */
+    public function __construct(
+        IAIConfig $config,
+        ?IHttpTransport $transport = null,
+        ?IDocumentExtractorRegistry $extractorRegistry = null,
+        ?IMessageContentBuilder $messageContentBuilder = null
+    )
     {
-        $this->config = $config;
+        $this->_config = $config;
+        $this->_transport = $transport ?? new CurlTransport($config);
+        $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
+        $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder();
     }
 
+    /**
+     * Build a full URL for the API endpoint.
+     *
+     * @param string $endpoint
+     * @return string
+     */
     public function buildUrl(string $endpoint): string
     {
-        return rtrim($this->config->getEndpoint(), '/') . '/' . ltrim($endpoint, '/');
+        return $this->_transport->buildUrl($endpoint);
     }
 
+    /**
+     * Generic method to send a request to the API.
+     *
+     * @param string $endpoint
+     * @param array $headers
+     * @param array|null $data
+     * @param string $method
+     * @return array
+     */
     public function request(string $endpoint, array $headers, ?array $data = null, string $method = 'GET'): array
     {
-        $url = $this->buildUrl($endpoint);
-
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_TIMEOUT, $this->config->getTimeout());
-
-        if ($method === 'POST') {
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-        }
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        if (curl_errno($ch)) {
-            $error = curl_error($ch);
-            curl_close($ch);
-            throw new AIServiceException("cURL error during request", $url, 0, $error);
-        }
-
-        curl_close($ch);
-
-        if ($httpCode !== 200 || !$response) {
-            $decodedResponse = json_decode($response, true);
-            $responseMessage = $decodedResponse['error']['message'] ?? 'Unknown error';
-            throw new AIServiceException("Failed to process request", $url, $httpCode, $responseMessage);
-        }
-
-        return json_decode($response, true);
+        return $this->_transport->send($endpoint, $headers, $data, $method);
     }
 
+    /**
+     * Retrieve available models from the OpenAI API.
+     *
+     * @return array
+     */
     public function getModels(): array
     {
         $endpoint = "models";
-        $headers = [
-            "Authorization: Bearer " . $this->config->getApiKey(),
-            "Content-Type: application/json",
-        ];
+        $headers = $this->_getDefaultHeaders();
 
         return $this->request($endpoint, $headers);
     }
 
+    /**
+     * Perform a chat completion request with optional file attachments.
+     *
+     * @param ChatMessage[] $messages
+     * @param string $model
+     * @param array $files
+     * @return AIResponse
+     */
     public function chatCompletions(array $messages, string $model, array $files = []): AIResponse
     {
-        $endpoint = "chat/completions";
-        $headers = [
-            "Authorization: Bearer " . $this->config->getApiKey(),
-            "Content-Type: application/json",
-        ];
+        $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles($messages, $files);
+        $response = $this->_sendChatRequest($model, $enhancedMessages);
 
-        if (!empty($files)) {
-            $enhancedMessages = array_map(function ($message) use ($files) {
-                $contentParts = [['type' => 'text', 'text' => $message['content']]];
+         $openAIChatResponse = OpenAIChatResponse::fromArray($response);
 
-                foreach ($files as $filePath) {
-                    if (!file_exists($filePath)) {
-                        throw new AIServiceException("File not found", $filePath);
-                    }
+        return new AIResponse(
+            $openAIChatResponse->getID(),
+            $openAIChatResponse->getModel(),
+            $openAIChatResponse->getAnswers(),
+            $openAIChatResponse->getUsage(),
+            $openAIChatResponse->getMetadata()
+        );
+    }
 
-                    $fileData = base64_encode(file_get_contents($filePath));
-                    $mimeType = mime_content_type($filePath);
+    /**
+     * Register a document extractor. Convenience method that delegates to the extractor registry.
+     *
+     * @param IDocumentExtractor $extractor
+     * @return self
+     */
+    public function registerDocumentExtractor(IDocumentExtractor $extractor): self
+    {
+        $this->_extractorRegistry->register($extractor);
 
-                    $contentParts[] = [
-                        'type' => 'image_url',
-                        'image_url' => [
-                            'url' => "data:{$mimeType};base64,{$fileData}"
-                        ]
-                    ];
-                }
+        return $this;
+    }
 
-                return [
-                    'role' => $message['role'],
-                    'content' => $contentParts,
-                ];
-            }, $messages);
-        } else {
-            $enhancedMessages = $messages;
-        }
+    /**
+     * Register multiple document extractors. Convenience method that delegates to the extractor registry.
+     *
+     * @param array $extractors
+     * @return self
+     */
+    public function registerDocumentExtractors(array $extractors): self
+    {
+        $this->_extractorRegistry->registerMultiple($extractors);
+
+        return $this;
+    }
+
+    /**
+     * Send a chat completion request to the OpenAI API.
+     *
+     * @param string $model
+     * @param ChatMessage[] $messages
+     * @return array
+     */
+    private function _sendChatRequest(string $model, array $messages): array
+    {
+        $endpoint = 'chat/completions';
+        $headers = $this->_getDefaultHeaders();
+
+        $messagesPayload = array_map(fn(ChatMessage $m) => $m->toArray(), $messages);
 
         $data = [
             'model' => $model,
-            'messages' => $enhancedMessages,
+            'messages' => $messagesPayload,
         ];
 
-        $response = $this->request($endpoint, $headers, $data, 'POST');
+        return $this->request($endpoint, $headers, $data, 'POST');
+    }
 
-        $answers = array_map(
-            fn($choice) => new AIAnswer(
-                $choice['index'],
-                $choice['message']['content'] ?? '',
-                $choice['message']['role'] ?? '',
-                $choice['finish_reason'] ?? null
-            ),
-            $response['choices'] ?? []
-        );
-
-        $usage = isset($response['usage']) ? new Usage(
-            $response['usage']['prompt_tokens'] ?? 0,
-            $response['usage']['completion_tokens'] ?? 0,
-            $response['usage']['total_tokens'] ?? 0
-        ) : null;
-
-        $metadata = new Metadata(
-            $response['created'] ?? null,
-            $response['system_fingerprint'] ?? null
-        );
-
-        return new AIResponse(
-            $response['id'] ?? '',
-            $response['model'] ?? '',
-            $answers,
-            $usage,
-            $metadata
-        );
+    /**
+     * Get default HTTP headers for API requests. Includes Authorization header with API key and Content-Type header.
+     *
+     * @return array
+     */
+    private function _getDefaultHeaders(): array
+    {
+        return [
+            'Authorization: Bearer '.$this->_config->getApiKey(),
+            'Content-Type: application/json',
+        ];
     }
 }

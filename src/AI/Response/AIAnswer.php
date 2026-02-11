@@ -36,4 +36,19 @@ class AIAnswer
     {
         return $this->finishReason;
     }
+
+    /**
+     * Convert to provider-agnostic array for serialization.
+     *
+     * @return array{index: int, content: string, role: string, finish_reason: ?string}
+     */
+    public function toArray(): array
+    {
+        return [
+            'index'         => $this->index,
+            'content'       => $this->content,
+            'role'          => $this->role,
+            'finish_reason' => $this->finishReason,
+        ];
+    }
 }

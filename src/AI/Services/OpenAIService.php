@@ -4,11 +4,12 @@ namespace AI\Services;
 
 use AI\Prompt\IPrompt;
 use AI\Services\OpenAI\IOpenAIClient;
+use AI\Services\OpenAI\Message\ChatMessage;
 use AI\Config\IAIConfig;
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 use AI\Exceptions\AIServiceException;
 
-class OpenAiService implements IAIConnection
+class OpenAIService implements IAIConnection
 {
     private IAIConfig $_config;
     private IOpenAIClient $_client;
@@ -46,11 +47,11 @@ class OpenAiService implements IAIConnection
     /**
      * Ask a question to the OpenAI API and receive a response.
      *
-     * @param string $question
-     * @return AiResponse
+     * @param IPrompt $prompt
+     * @return AIResponse
      * @throws AIServiceException
      */
-    public function ask(IPrompt $prompt): AiResponse
+    public function ask(IPrompt $prompt): AIResponse
     {
         if (!$this->isConnected) {
             throw new AIServiceException(
@@ -60,7 +61,7 @@ class OpenAiService implements IAIConnection
         }
 
         $messages = [
-            ['role' => 'user', 'content' => (string) $prompt],
+            new ChatMessage('user', (string) $prompt),
         ];
 
         return $this->_client->chatCompletions($messages, $this->_config->getModelId(), $prompt->getFiles());

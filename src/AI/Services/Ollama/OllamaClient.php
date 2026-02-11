@@ -4,7 +4,7 @@ namespace AI\Services\Ollama;
 
 use AI\Config\IAIConfig;
 use AI\Prompt\IPrompt;
-use AI\Response\AiResponse;
+use AI\Response\AIResponse;
 use AI\Response\AIAnswer;
 use AI\Response\Usage;
 use AI\Response\Metadata;
@@ -62,10 +62,10 @@ class OllamaClient implements IOllamaClient
      * Perform a chat request using a prompt object.
      *
      * @param IPrompt $prompt
-     * @return AiResponse
+     * @return AIResponse
      * @throws AIServiceException
      */
-    public function chat(IPrompt $prompt): AiResponse
+    public function chat(IPrompt $prompt): AIResponse
     {
         $endpoint = "completions";
 
@@ -107,7 +107,7 @@ class OllamaClient implements IOllamaClient
             $response['system_fingerprint'] ?? null
         );
 
-        return new AiResponse(
+        return new AIResponse(
             $response['id'] ?? '',
             $response['model'] ?? '',
             $answers,

@@ -2,7 +2,7 @@
 
 namespace AI\Response;
 
-class AiResponse
+class AIResponse
 {
     private string $id;
     private string $model;
