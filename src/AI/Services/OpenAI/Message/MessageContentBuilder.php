@@ -76,6 +76,7 @@ class MessageContentBuilder implements IMessageContentBuilder
 
         foreach ($files as $filePath) {
             $fileContent = $this->_getPreparedFileContent($filePath);
+
             if ($fileContent->getType() === static::CONTENT_TYPE_TEXT) {
                 $textContent .= $fileContent->getText();
             } else {

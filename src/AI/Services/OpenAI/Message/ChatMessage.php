@@ -15,7 +15,7 @@ class ChatMessage
 
     /**
      * @param string $_role Message role (e.g. 'user', 'assistant', 'system')
-     * @param string|array $_content Message content: string or array of ContentPart for multimodal
+     * @param string|array|null $_content Message content: string or array of ContentPart for multimodal
      */
     public function __construct(
         private readonly string $_role,

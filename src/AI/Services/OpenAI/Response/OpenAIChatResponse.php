@@ -33,11 +33,17 @@ class OpenAIChatResponse
 
     private string $_id;
     private string $_model;
-    /** @var AIAnswer[] */
     private array $_answers;
     private ?Usage $_usage;
     private Metadata $_metadata;
 
+    /**
+     * @param string $id
+     * @param string $model
+     * @param AIAnswer[] $answers
+     * @param Usage|null $usage
+     * @param Metadata $metadata
+     */
     private function __construct(
         string $id,
         string $model,
@@ -194,7 +200,10 @@ class OpenAIChatResponse
         $message = $choice[static::FIELD_MESSAGE] ?? null;
 
         if (!is_array($message)) {
-            throw new AIServiceException('Choice missing required "'.static::FIELD_MESSAGE.'" field', static::ENDPOINT_NA);
+            throw new AIServiceException(
+                'Choice missing required "'.static::FIELD_MESSAGE.'" field',
+                static::ENDPOINT_NA
+            );
         }
 
         if (!array_key_exists(static::FIELD_CONTENT, $message) || !array_key_exists(static::FIELD_ROLE, $message)) {
@@ -216,24 +225,24 @@ class OpenAIChatResponse
      */
     private static function _contentToString(mixed $content): string
     {
-        if ($content === null || $content === '') {
-            return '';
+        if ($content === null) {
+            $content = '';
         }
 
         if (is_string($content)) {
             return $content;
         }
 
+        if (!is_array($content)) {
+            return (string) $content;
+        }
+
         $result = '';
 
-        if (is_array($content)) {
-            foreach ($content as $part) {
-                if (static::_isTextPart($part)) {
-                    $result .= $part[static::FIELD_TEXT];
-                }
+        foreach ($content as $part) {
+            if (static::_isTextPart($part)) {
+                $result .= $part[static::FIELD_TEXT];
             }
-        } else {
-            $result = (string) $content;
         }
 
         return $result;
@@ -254,12 +263,12 @@ class OpenAIChatResponse
     private function _answerToChoiceFormat(AIAnswer $answer): array
     {
         return [
-            self::FIELD_INDEX => $answer->getIndex(),
-            self::FIELD_MESSAGE => [
-                self::FIELD_CONTENT => $answer->getContent(),
-                self::FIELD_ROLE => $answer->getRole(),
+            static::FIELD_INDEX         => $answer->getIndex(),
+            static::FIELD_MESSAGE       => [
+                static::FIELD_CONTENT => $answer->getContent(),
+                static::FIELD_ROLE    => $answer->getRole(),
             ],
-            self::FIELD_FINISH_REASON => $answer->getFinishReason(),
+            static::FIELD_FINISH_REASON => $answer->getFinishReason(),
         ];
     }
 
@@ -274,9 +283,9 @@ class OpenAIChatResponse
         }
 
         return new Usage(
-            (int) ($usage[self::FIELD_PROMPT_TOKENS] ?? 0),
-            (int) ($usage[self::FIELD_COMPLETION_TOKENS] ?? 0),
-            (int) ($usage[self::FIELD_TOTAL_TOKENS] ?? 0)
+            (int) ($usage[static::FIELD_PROMPT_TOKENS] ?? 0),
+            (int) ($usage[static::FIELD_COMPLETION_TOKENS] ?? 0),
+            (int) ($usage[static::FIELD_TOTAL_TOKENS] ?? 0)
         );
     }
 
@@ -287,8 +296,8 @@ class OpenAIChatResponse
     private static function _parseMetadata(array $data): Metadata
     {
         return new Metadata(
-            isset($data[self::FIELD_CREATED]) ? (int) $data[self::FIELD_CREATED] : null,
-            $data[self::FIELD_SYSTEM_FINGERPRINT] ?? null
+            isset($data[static::FIELD_CREATED]) ? (int) $data[static::FIELD_CREATED] : null,
+            $data[static::FIELD_SYSTEM_FINGERPRINT] ?? null
         );
     }
 }
