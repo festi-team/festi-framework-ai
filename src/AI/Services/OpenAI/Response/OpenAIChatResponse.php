@@ -122,15 +122,15 @@ class OpenAIChatResponse
     public function toArray(): array
     {
         return [
-            self::FIELD_ID                 => $this->_id,
-            self::FIELD_MODEL              => $this->_model,
-            self::FIELD_CHOICES => array_map(
+            static::FIELD_ID                 => $this->_id,
+            static::FIELD_MODEL              => $this->_model,
+            static::FIELD_CHOICES => array_map(
                 fn(AIAnswer $answer) => $this->_answerToChoiceFormat($answer),
                 $this->_answers
             ),
-            self::FIELD_USAGE              => $this->_usage !== null ? $this->_usage->toArray() : null,
-            self::FIELD_CREATED            => $this->_metadata->getCreated(),
-            self::FIELD_SYSTEM_FINGERPRINT => $this->_metadata->getSystemFingerprint(),
+            static::FIELD_USAGE              => $this->_usage !== null ? $this->_usage->toArray() : null,
+            static::FIELD_CREATED            => $this->_metadata->getCreated(),
+            static::FIELD_SYSTEM_FINGERPRINT => $this->_metadata->getSystemFingerprint(),
         ];
     }
 
@@ -143,20 +143,20 @@ class OpenAIChatResponse
      */
     public static function fromArray(array $data): self
     {
-        self::_verifyRequireField($data, self::FIELD_ID);
-        self::_verifyRequireField($data, self::FIELD_MODEL);
-        self::_verifyRequireField($data, self::FIELD_CHOICES, 'array');
+        static::_verifyRequireField($data, static::FIELD_ID);
+        static::_verifyRequireField($data, static::FIELD_MODEL);
+        static::_verifyRequireField($data, static::FIELD_CHOICES, 'array');
 
         $answers = [];
 
-        foreach ($data[self::FIELD_CHOICES] as $choice) {
-            $answers[] = self::_parseChoice($choice);
+        foreach ($data[static::FIELD_CHOICES] as $choice) {
+            $answers[] = static::_parseChoice($choice);
         }
 
-        $usage = self::_parseUsage($data[self::FIELD_USAGE] ?? null);
-        $metadata = self::_parseMetadata($data);
+        $usage = static::_parseUsage($data[static::FIELD_USAGE] ?? null);
+        $metadata = static::_parseMetadata($data);
 
-        return new self($data[self::FIELD_ID], $data[self::FIELD_MODEL], $answers, $usage, $metadata);
+        return new self($data[static::FIELD_ID], $data[static::FIELD_MODEL], $answers, $usage, $metadata);
     }
 
     /**
@@ -169,7 +169,7 @@ class OpenAIChatResponse
     private static function _verifyRequireField(array $data, string $field, string $type = 'string'): mixed
     {
         if (!isset($data[$field])) {
-            throw new AIServiceException('Response missing required "'.$field.'" field', self::ENDPOINT_NA);
+            throw new AIServiceException('Response missing required "'.$field.'" field', static::ENDPOINT_NA);
         }
 
         $typeChecks = [
@@ -178,7 +178,7 @@ class OpenAIChatResponse
         ];
 
         if (isset($typeChecks[$type]) && !$typeChecks[$type]($data[$field])) {
-            throw new AIServiceException('"'.$field.'" must be a '.$type, self::ENDPOINT_NA);
+            throw new AIServiceException('"'.$field.'" must be a '.$type, static::ENDPOINT_NA);
         }
 
         return $data[$field];
@@ -191,22 +191,22 @@ class OpenAIChatResponse
      */
     private static function _parseChoice(array $choice): AIAnswer
     {
-        $message = $choice[self::FIELD_MESSAGE] ?? null;
+        $message = $choice[static::FIELD_MESSAGE] ?? null;
 
         if (!is_array($message)) {
-            throw new AIServiceException('Choice missing required "'.self::FIELD_MESSAGE.'" field', self::ENDPOINT_NA);
+            throw new AIServiceException('Choice missing required "'.static::FIELD_MESSAGE.'" field', static::ENDPOINT_NA);
         }
 
-        if (!array_key_exists(self::FIELD_CONTENT, $message) || !array_key_exists(self::FIELD_ROLE, $message)) {
-            $missing = !array_key_exists(self::FIELD_CONTENT, $message) ? self::FIELD_CONTENT : self::FIELD_ROLE;
-            throw new AIServiceException('Choice message missing required "'.$missing.'" field', self::ENDPOINT_NA);
+        if (!array_key_exists(static::FIELD_CONTENT, $message) || !array_key_exists(static::FIELD_ROLE, $message)) {
+            $missing = !array_key_exists(static::FIELD_CONTENT, $message) ? static::FIELD_CONTENT : static::FIELD_ROLE;
+            throw new AIServiceException('Choice message missing required "'.$missing.'" field', static::ENDPOINT_NA);
         }
 
         return new AIAnswer(
-            (int) ($choice[self::FIELD_INDEX] ?? 0),
-            self::_contentToString($message[self::FIELD_CONTENT]),
-            (string) $message[self::FIELD_ROLE],
-            $choice[self::FIELD_FINISH_REASON] ?? null
+            (int) ($choice[static::FIELD_INDEX] ?? 0),
+            static::_contentToString($message[static::FIELD_CONTENT]),
+            (string) $message[static::FIELD_ROLE],
+            $choice[static::FIELD_FINISH_REASON] ?? null
         );
     }
 
@@ -228,8 +228,8 @@ class OpenAIChatResponse
 
         if (is_array($content)) {
             foreach ($content as $part) {
-                if (self::_isTextPart($part)) {
-                    $result .= $part[self::FIELD_TEXT];
+                if (static::_isTextPart($part)) {
+                    $result .= $part[static::FIELD_TEXT];
                 }
             }
         } else {
@@ -246,9 +246,9 @@ class OpenAIChatResponse
     private static function _isTextPart(mixed $part): bool
     {
         return is_array($part)
-            && isset($part[self::FIELD_TYPE])
-            && $part[self::FIELD_TYPE] === self::FIELD_TEXT
-            && isset($part[self::FIELD_TEXT]);
+            && isset($part[static::FIELD_TYPE])
+            && $part[static::FIELD_TYPE] === static::FIELD_TEXT
+            && isset($part[static::FIELD_TEXT]);
     }
 
     private function _answerToChoiceFormat(AIAnswer $answer): array

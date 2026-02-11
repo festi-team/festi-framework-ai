@@ -16,6 +16,8 @@ use AI\Utils\File\FileInfo;
  */
 class MessageContentBuilder implements IMessageContentBuilder
 {
+    private const CONTENT_TYPE_TEXT = 'text';
+
     private IFileAttachmentProcessor $_imageProcessor;
     private IFileAttachmentProcessor $_documentProcessor;
     private IDocumentExtractorRegistry $_extractorRegistry;
@@ -74,7 +76,7 @@ class MessageContentBuilder implements IMessageContentBuilder
 
         foreach ($files as $filePath) {
             $fileContent = $this->_getPreparedFileContent($filePath);
-            if ($fileContent->getType() === 'text') {
+            if ($fileContent->getType() === static::CONTENT_TYPE_TEXT) {
                 $textContent .= $fileContent->getText();
             } else {
                 $nonTextParts[] = $fileContent->toArray();
@@ -84,10 +86,7 @@ class MessageContentBuilder implements IMessageContentBuilder
         $contentParts = [];
 
         if (!empty($textContent)) {
-            $contentParts[] = [
-                'type' => 'text',
-                'text' => $textContent
-            ];
+            $contentParts[] = ContentPart::text($textContent)->toArray();
         }
 
         $contentParts = array_merge($contentParts, $nonTextParts);
