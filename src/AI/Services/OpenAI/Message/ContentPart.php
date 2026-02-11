@@ -22,6 +22,10 @@ class ContentPart
     private const FIELD_FILE_DATA = 'file_data';
     private const ENDPOINT_NA = 'N/A';
 
+    /**
+     * @param string $_type Part type: 'text', 'image_url', or 'file'
+     * @param array $_data Type-specific payload (e.g. ['text' => '...'] or ['image_url' => ['url' => '...']])
+     */
     public function __construct(
         private readonly string $_type,
         private readonly array $_data
@@ -29,11 +33,17 @@ class ContentPart
     {
     }
 
+    /**
+     * @return string Part type: 'text', 'image_url', or 'file'
+     */
     public function getType(): string
     {
         return $this->_type;
     }
 
+    /**
+     * @return array Type-specific payload (e.g. text string, image_url/url, or file/filename+file_data)
+     */
     public function getData(): array
     {
         return $this->_data;
@@ -51,6 +61,9 @@ class ContentPart
             $msg = 'Cannot get text from non-text ContentPart (type: '.$this->_type.')';
             throw new AIServiceException($msg, static::ENDPOINT_NA);
         }
+        if (!array_key_exists(static::FIELD_TEXT, $this->_data)) {
+            throw new AIServiceException('ContentPart text type must have "'.static::FIELD_TEXT.'" key', static::ENDPOINT_NA);
+        }
 
         return $this->_data[static::FIELD_TEXT];
     }
@@ -66,6 +79,12 @@ class ContentPart
         if ($this->_type !== static::TYPE_IMAGE_URL) {
             $msg = 'Cannot get image URL from non-image ContentPart (type: '.$this->_type.')';
             throw new AIServiceException($msg, static::ENDPOINT_NA);
+        }
+        if (!isset($this->_data[static::FIELD_IMAGE_URL][static::FIELD_URL])) {
+            throw new AIServiceException(
+                'ContentPart image_url type must have "'.static::FIELD_IMAGE_URL.'"."'.static::FIELD_URL.'"',
+                static::ENDPOINT_NA
+            );
         }
 
         return $this->_data[static::FIELD_IMAGE_URL][static::FIELD_URL];
@@ -83,6 +102,12 @@ class ContentPart
             $msg = 'Cannot get file name from non-file ContentPart (type: '.$this->_type.')';
             throw new AIServiceException($msg, static::ENDPOINT_NA);
         }
+        if (!isset($this->_data[static::FIELD_FILE][static::FIELD_FILENAME])) {
+            throw new AIServiceException(
+                'ContentPart file type must have "'.static::FIELD_FILE.'"."'.static::FIELD_FILENAME.'"',
+                static::ENDPOINT_NA
+            );
+        }
 
         return $this->_data[static::FIELD_FILE][static::FIELD_FILENAME];
     }
@@ -98,6 +123,12 @@ class ContentPart
         if ($this->_type !== static::TYPE_FILE) {
             $msg = 'Cannot get file data from non-file ContentPart (type: '.$this->_type.')';
             throw new AIServiceException($msg, static::ENDPOINT_NA);
+        }
+        if (!isset($this->_data[static::FIELD_FILE][static::FIELD_FILE_DATA])) {
+            throw new AIServiceException(
+                'ContentPart file type must have "'.static::FIELD_FILE.'"."'.static::FIELD_FILE_DATA.'"',
+                static::ENDPOINT_NA
+            );
         }
 
         return $this->_data[static::FIELD_FILE][static::FIELD_FILE_DATA];

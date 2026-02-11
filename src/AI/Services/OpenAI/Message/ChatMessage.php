@@ -13,6 +13,10 @@ class ChatMessage
     private const FIELD_ROLE    = 'role';
     private const FIELD_CONTENT = 'content';
 
+    /**
+     * @param string $_role Message role (e.g. 'user', 'assistant', 'system')
+     * @param string|array $_content Message content: string or array of ContentPart for multimodal
+     */
     public function __construct(
         private readonly string $_role,
         private readonly mixed $_content
@@ -37,6 +41,9 @@ class ChatMessage
         return new self((string) $data[static::FIELD_ROLE], $data[static::FIELD_CONTENT]);
     }
 
+    /**
+     * @return string Message role (e.g. 'user', 'assistant', 'system')
+     */
     public function getRole(): string
     {
         return $this->_role;
