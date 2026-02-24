@@ -20,24 +20,19 @@ class MessageContentBuilder implements IMessageContentBuilder
 
     private IFileAttachmentProcessor $_imageProcessor;
     private IFileAttachmentProcessor $_documentProcessor;
-    private IDocumentExtractorRegistry $_extractorRegistry;
 
     /**
+     * @param IDocumentExtractorRegistry|null $extractorRegistry
      * @param IFileAttachmentProcessor|null $imageProcessor
      * @param IFileAttachmentProcessor|null $documentProcessor
-     * @param IDocumentExtractorRegistry|null $extractorRegistry
      */
     public function __construct(
+        ?IDocumentExtractorRegistry $extractorRegistry = null,
         ?IFileAttachmentProcessor $imageProcessor = null,
-        ?IFileAttachmentProcessor $documentProcessor = null,
-        ?IDocumentExtractorRegistry $extractorRegistry = null
+        ?IFileAttachmentProcessor $documentProcessor = null
     )
     {
-        if ($extractorRegistry === null) {
-            $extractorRegistry = new DocumentTextExtractorRegistry();
-        }
-
-        $this->_extractorRegistry = $extractorRegistry;
+        $extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_imageProcessor = $imageProcessor ?? new ImageAttachmentProcessor();
         $this->_documentProcessor = $documentProcessor ?? new DocumentAttachmentProcessor($extractorRegistry);
     }

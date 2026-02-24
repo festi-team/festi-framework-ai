@@ -39,7 +39,7 @@ class OpenAIClient implements IOpenAIClient
         $this->_config = $config;
         $this->_transport = $transport ?? new CurlTransport($config);
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
-        $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder();
+        $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder($this->_extractorRegistry);
     }
 
     /**
