@@ -39,7 +39,13 @@ interface IOpenAIClient
      * @param ChatMessage[] $messages
      * @param string $model
      * @param array $files
+     * @param int|null $maxTokens Max tokens for the completion; null = provider default
      * @return AIResponse
      */
-    public function chatCompletions(array $messages, string $model, array $files = []): AIResponse;
+    public function chatCompletions(
+        array $messages,
+        string $model,
+        array $files = [],
+        ?int $maxTokens = null
+    ): AIResponse;
 }

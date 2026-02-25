@@ -86,12 +86,18 @@ class OpenAIClient implements IOpenAIClient
      * @param ChatMessage[] $messages
      * @param string $model
      * @param array $files
+     * @param int|null $maxTokens Max tokens for the completion; null = provider default
      * @return AIResponse
      */
-    public function chatCompletions(array $messages, string $model, array $files = []): AIResponse
+    public function chatCompletions(
+        array $messages,
+        string $model,
+        array $files = [],
+        ?int $maxTokens = null
+    ): AIResponse
     {
         $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles($messages, $files);
-        $response = $this->_sendChatRequest($model, $enhancedMessages);
+        $response = $this->_sendChatRequest($model, $enhancedMessages, $maxTokens);
 
          $openAIChatResponse = OpenAIChatResponse::fromArray($response);
 
@@ -135,9 +141,10 @@ class OpenAIClient implements IOpenAIClient
      *
      * @param string $model
      * @param ChatMessage[] $messages
+     * @param int|null $maxTokens
      * @return array
      */
-    private function _sendChatRequest(string $model, array $messages): array
+    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null): array
     {
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();
@@ -148,6 +155,10 @@ class OpenAIClient implements IOpenAIClient
             'model' => $model,
             'messages' => $messagesPayload,
         ];
+
+        if ($maxTokens !== null) {
+            $data['max_tokens'] = $maxTokens;
+        }
 
         return $this->request($endpoint, $headers, $data, 'POST');
     }
