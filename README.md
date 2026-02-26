@@ -334,18 +334,22 @@ Errors are thrown only when the file cannot be read, or when a registered extrac
 When calling the OpenAI API directly via `OpenAIClient`, use `chatCompletions()`:
 
 ```php
+use AI\Services\OpenAI\Request\ChatCompletionRequest;
+
 $client = new OpenAIClient($config);
 
-$response = $client->chatCompletions(
+$request = new ChatCompletionRequest(
     $messages,   // ChatMessage[]
     $model,      // string, e.g. 'gpt-4o'
     $files,      // array of file paths (optional, default [])
     $maxTokens   // int|null optional; max tokens for the completion; null = provider default
 );
+
+$response = $client->chatCompletions($request);
 ```
 
 - **messages**: Array of `AI\Services\OpenAI\Message\ChatMessage` instances (e.g. system, user).
-- **model**: Model ID (e.g. `gpt-4o`, `gpt-3.5-turbo`).
+- **model**: Model (e.g. `gpt-4o`, `gpt-3.5-turbo`).
 - **files**: Optional array of file paths; content is prepared via registered extractors or sent as base64.
 - **maxTokens**: Optional. Caps the length of the model response; reduces cost and latency. Omit or pass `null` to use the provider default.
 

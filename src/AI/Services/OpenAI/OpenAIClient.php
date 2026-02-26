@@ -4,6 +4,7 @@ namespace AI\Services\OpenAI;
 
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
+use AI\Services\OpenAI\Request\ChatCompletionRequest;
 use AI\Services\OpenAI\Response\OpenAIChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractor;
@@ -83,21 +84,21 @@ class OpenAIClient implements IOpenAIClient
     /**
      * Perform a chat completion request with optional file attachments.
      *
-     * @param ChatMessage[] $messages
-     * @param string $model
-     * @param array $files
-     * @param int|null $maxTokens Max tokens for the completion; null = provider default
+     * @param ChatCompletionRequest $request
      * @return AIResponse
      */
-    public function chatCompletions(
-        array $messages,
-        string $model,
-        array $files = [],
-        ?int $maxTokens = null
-    ): AIResponse
+    public function chatCompletions(ChatCompletionRequest $request): AIResponse
     {
-        $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles($messages, $files);
-        $response = $this->_sendChatRequest($model, $enhancedMessages, $maxTokens);
+        $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles(
+            $request->getMessages(),
+            $request->getFiles()
+        );
+
+        $response = $this->_sendChatRequest(
+            $request->getModel(),
+            $enhancedMessages,
+            $request->getMaxTokens()
+        );
 
          $openAIChatResponse = OpenAIChatResponse::fromArray($response);
 

@@ -4,7 +4,7 @@ namespace AI\Config;
 
 interface IAIConfig
 {
-    public function getModelId(): string;
+    public function getModel(): string;
     public function getApiKey(): ?string;
     public function getOrgId(): ?string;
     public function getEndpoint(): string;

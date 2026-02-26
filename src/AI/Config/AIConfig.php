@@ -6,7 +6,7 @@ namespace AI\Config;
 
 class AIConfig implements IAIConfig
 {
-    private string $modelId;
+    private string $model;
     private ?string $apiKey;
     private ?string $orgId;
     private ?string $endpoint;
@@ -15,23 +15,23 @@ class AIConfig implements IAIConfig
 
 
     public function __construct(
-        string $modelId,
+        string $model,
         ?string $apiKey = null,
         ?string $orgId = null,
         ?string $endpoint = null,
         int $timeout = 30 // Default timeout set to 30 seconds
     )
     {
-        $this->modelId = $modelId;
+        $this->model = $model;
         $this->apiKey = $apiKey;
         $this->orgId = $orgId;
         $this->endpoint = $endpoint ?? "https://api.openai.com/v1/";
         $this->timeout = $timeout;
     }
 
-    public function getModelId(): string
+    public function getModel(): string
     {
-        return $this->modelId;
+        return $this->model;
     }
 
     public function getApiKey(): ?string
