@@ -3,7 +3,7 @@
 namespace AI\Services\OpenAI;
 
 use AI\Response\AIResponse;
-use AI\Services\OpenAI\Message\ChatMessage;
+use AI\Services\OpenAI\Request\ChatCompletionRequest;
 
 interface IOpenAIClient
 {
@@ -36,10 +36,8 @@ interface IOpenAIClient
     /**
      * Perform a chat completion request.
      *
-     * @param ChatMessage[] $messages
-     * @param string $model
-     * @param array $files
+     * @param ChatCompletionRequest $request
      * @return AIResponse
      */
-    public function chatCompletions(array $messages, string $model, array $files = []): AIResponse;
+    public function chatCompletions(ChatCompletionRequest $request): AIResponse;
 }

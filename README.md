@@ -329,6 +329,29 @@ Errors are thrown only when the file cannot be read, or when a registered extrac
 **Documents with no extractor:**
 - Sent as `type: "file"` (base64); the LLM reads them server-side. Any other file type falls into this category unless you register a custom extractor.
 
+### OpenAIClient chat completions
+
+When calling the OpenAI API directly via `OpenAIClient`, use `chatCompletions()`:
+
+```php
+use AI\Services\OpenAI\Request\ChatCompletionRequest;
+
+$client = new OpenAIClient($config);
+
+$request = new ChatCompletionRequest(
+    $messages,   // ChatMessage[]
+    $model,      // string, e.g. 'gpt-4o'
+    $files,      // array of file paths (optional, default [])
+    $maxTokens   // int|null optional; max tokens for the completion; null = provider default
+);
+
+$response = $client->chatCompletions($request);
+```
+
+- **messages**: Array of `AI\Services\OpenAI\Message\ChatMessage` instances (e.g. system, user).
+- **model**: Model (e.g. `gpt-4o`, `gpt-3.5-turbo`).
+- **files**: Optional array of file paths; content is prepared via registered extractors or sent as base64.
+- **maxTokens**: Optional. Caps the length of the model response; reduces cost and latency. Omit or pass `null` to use the provider default.
 
 ### Ollama
 

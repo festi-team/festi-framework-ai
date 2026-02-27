@@ -4,6 +4,7 @@ namespace AI\Services\OpenAI;
 
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
+use AI\Services\OpenAI\Request\ChatCompletionRequest;
 use AI\Services\OpenAI\Response\OpenAIChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractor;
@@ -83,15 +84,21 @@ class OpenAIClient implements IOpenAIClient
     /**
      * Perform a chat completion request with optional file attachments.
      *
-     * @param ChatMessage[] $messages
-     * @param string $model
-     * @param array $files
+     * @param ChatCompletionRequest $request
      * @return AIResponse
      */
-    public function chatCompletions(array $messages, string $model, array $files = []): AIResponse
+    public function chatCompletions(ChatCompletionRequest $request): AIResponse
     {
-        $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles($messages, $files);
-        $response = $this->_sendChatRequest($model, $enhancedMessages);
+        $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles(
+            $request->getMessages(),
+            $request->getFiles()
+        );
+
+        $response = $this->_sendChatRequest(
+            $request->getModel(),
+            $enhancedMessages,
+            $request->getMaxTokens()
+        );
 
          $openAIChatResponse = OpenAIChatResponse::fromArray($response);
 
@@ -135,9 +142,10 @@ class OpenAIClient implements IOpenAIClient
      *
      * @param string $model
      * @param ChatMessage[] $messages
+     * @param int|null $maxTokens
      * @return array
      */
-    private function _sendChatRequest(string $model, array $messages): array
+    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null): array
     {
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();
@@ -148,6 +156,10 @@ class OpenAIClient implements IOpenAIClient
             'model' => $model,
             'messages' => $messagesPayload,
         ];
+
+        if ($maxTokens !== null) {
+            $data['max_tokens'] = $maxTokens;
+        }
 
         return $this->request($endpoint, $headers, $data, 'POST');
     }

@@ -79,7 +79,7 @@ class OllamaClient implements IOllamaClient
 
         // Prepare request data
         $data = [
-            'model' => $this->config->getModelId(),
+            'model' => $this->config->getModel(),
             'prompt' => (string)$prompt, // Convert the prompt object to a string
         ];
 
