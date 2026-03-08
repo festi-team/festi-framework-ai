@@ -36,6 +36,21 @@ class OpenAIClient implements IOpenAIClient
         'text-',
     ];
 
+    /**
+     * Legacy models that do NOT support native structured output via response_format.
+     * All other models (including future ones) default to supporting native structured output.
+     * This list is fixed and won't grow as OpenAI moves to structured output as standard.
+     */
+    private const LEGACY_MODELS_WITHOUT_STRUCTURED_OUTPUT = [
+        'gpt-3.5',
+        'gpt-4',
+        'davinci',
+        'curie',
+        'babbage',
+        'ada',
+        'text-',
+    ];
+
     private IAIConfig $_config;
     private IHttpTransport $_transport;
     private IDocumentExtractorRegistry $_extractorRegistry;
@@ -116,7 +131,8 @@ class OpenAIClient implements IOpenAIClient
         $response = $this->_sendChatRequest(
             $request->getModel(),
             $enhancedMessages,
-            $request->getMaxTokens()
+            $request->getMaxTokens(),
+            $request->getJsonSchema()
         );
 
          $openAIChatResponse = OpenAIChatResponse::fromArray($response);
@@ -176,14 +192,34 @@ class OpenAIClient implements IOpenAIClient
     }
 
     /**
+     * Check if model uses legacy prompt-based schema (no native structured output).
+     * Returns true for GPT-3.5, GPT-4 (non-4o) - need schema in prompt.
+     * Returns false for all other models (GPT-4o+, GPT-5+, reasoning models, future models) - use response_format.
+     *
+     * @param string $model Model identifier
+     * @return bool True if model needs schema in prompt, false if supports native response_format
+     */
+    private function _usesLegacyPromptBasedSchema(string $model): bool
+    {
+        foreach (static::LEGACY_MODELS_WITHOUT_STRUCTURED_OUTPUT as $prefix) {
+            if (str_starts_with($model, $prefix)) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    /**
      * Send a chat completion request to the OpenAI API.
      *
      * @param string $model
      * @param ChatMessage[] $messages
      * @param int|null $maxTokens
+     * @param array|null $jsonSchema
      * @return array
      */
-    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null): array
+    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null, ?array $jsonSchema = null): array
     {
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();
@@ -200,6 +236,19 @@ class OpenAIClient implements IOpenAIClient
                 ? static::PARAM_MAX_TOKENS
                 : static::PARAM_MAX_COMPLETION_TOKENS;
             $data[$tokenParam] = $maxTokens;
+        }
+
+        // Add native structured output for modern models (default for unknown/future models)
+        // Only skip for legacy models (GPT-3.5, GPT-4 non-4o)
+        if ($jsonSchema !== null && !$this->_usesLegacyPromptBasedSchema($model)) {
+            $data['response_format'] = [
+                'type' => 'json_schema',
+                'json_schema' => [
+                    'name' => 'structured_response',
+                    'schema' => $jsonSchema,
+                    'strict' => true
+                ]
+            ];
         }
 
         return $this->request($endpoint, $headers, $data, 'POST');
