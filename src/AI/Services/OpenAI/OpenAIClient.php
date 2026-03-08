@@ -219,7 +219,12 @@ class OpenAIClient implements IOpenAIClient
      * @param array|null $jsonSchema
      * @return array
      */
-    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null, ?array $jsonSchema = null): array
+    private function _sendChatRequest(
+        string $model,
+        array $messages,
+        ?int $maxTokens = null,
+        ?array $jsonSchema = null
+    ): array
     {
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();
@@ -246,7 +251,7 @@ class OpenAIClient implements IOpenAIClient
                 'json_schema' => [
                     'name' => 'structured_response',
                     'schema' => $jsonSchema,
-                    'strict' => true
+                    'strict' => false
                 ]
             ];
         }
