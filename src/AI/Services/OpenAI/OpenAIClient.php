@@ -17,6 +17,25 @@ use AI\Services\OpenAI\Transport\CurlTransport;
 
 class OpenAIClient implements IOpenAIClient
 {
+    private const PARAM_MAX_TOKENS = 'max_tokens';
+    private const PARAM_MAX_COMPLETION_TOKENS = 'max_completion_tokens';
+
+    /**
+     * Known legacy model prefixes that use max_tokens parameter.
+     * All other models (including future ones) default to max_completion_tokens.
+     * This list is fixed and won't grow as OpenAI moves to max_completion_tokens standard.
+     */
+    private const LEGACY_MODELS_USING_MAX_TOKENS = [
+        'gpt-3.5',
+        'gpt-4',
+        'gpt-4o',
+        'davinci',
+        'curie',
+        'babbage',
+        'ada',
+        'text-',
+    ];
+
     private IAIConfig $_config;
     private IHttpTransport $_transport;
     private IDocumentExtractorRegistry $_extractorRegistry;
@@ -138,6 +157,25 @@ class OpenAIClient implements IOpenAIClient
     }
 
     /**
+     * Check if model uses legacy max_tokens parameter.
+     * Returns true for known legacy models (GPT-3.5, GPT-4, GPT-4o).
+     * Returns false for all other models, which use max_completion_tokens (o1+, GPT-5+, future models).
+     *
+     * @param string $model Model identifier (e.g., "gpt-4o", "o1-preview", "gpt-3.5-turbo")
+     * @return bool True if model uses max_tokens, false if uses max_completion_tokens
+     */
+    private function _usesLegacyMaxTokens(string $model): bool
+    {
+        foreach (static::LEGACY_MODELS_USING_MAX_TOKENS as $prefix) {
+            if (str_starts_with($model, $prefix)) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    /**
      * Send a chat completion request to the OpenAI API.
      *
      * @param string $model
@@ -158,7 +196,10 @@ class OpenAIClient implements IOpenAIClient
         ];
 
         if ($maxTokens !== null) {
-            $data['max_tokens'] = $maxTokens;
+            $tokenParam = $this->_usesLegacyMaxTokens($model)
+                ? static::PARAM_MAX_TOKENS
+                : static::PARAM_MAX_COMPLETION_TOKENS;
+            $data[$tokenParam] = $maxTokens;
         }
 
         return $this->request($endpoint, $headers, $data, 'POST');
