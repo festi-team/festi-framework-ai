@@ -17,6 +17,41 @@ use AI\Services\OpenAI\Transport\CurlTransport;
 
 class OpenAIClient implements IOpenAIClient
 {
+    private const PARAM_MAX_TOKENS = 'max_tokens';
+    private const PARAM_MAX_COMPLETION_TOKENS = 'max_completion_tokens';
+
+    /**
+     * Model families that should still use legacy max_tokens for best compatibility.
+     * Do NOT include o-series here: max_tokens is not compatible with o-series models.
+     */
+    private const MODELS_PREFERRING_MAX_TOKENS = [
+        'gpt-3.5',
+        'gpt-4-',
+        'gpt-4',
+        'davinci',
+        'curie',
+        'babbage',
+        'ada',
+        'text-',
+    ];
+
+    /**
+     * Model families known to support native structured output via response_format=json_schema.
+     *
+     * Important:
+     * - Do not assume all future/unknown models support it.
+     * - Keep this family-based, not snapshot-based.
+     * - Older GPT-4 / GPT-3.5 models should fall back to prompt-based schema.
+     */
+    private const MODELS_SUPPORTING_JSON_SCHEMA = [
+        'gpt-4o',
+        'gpt-4.1',
+        'gpt-5',
+        'o1',
+        'o3',
+        'o4',
+    ];
+
     private IAIConfig $_config;
     private IHttpTransport $_transport;
     private IDocumentExtractorRegistry $_extractorRegistry;
@@ -97,7 +132,8 @@ class OpenAIClient implements IOpenAIClient
         $response = $this->_sendChatRequest(
             $request->getModel(),
             $enhancedMessages,
-            $request->getMaxTokens()
+            $request->getMaxTokens(),
+            $request->getJsonSchema()
         );
 
          $openAIChatResponse = OpenAIChatResponse::fromArray($response);
@@ -138,14 +174,71 @@ class OpenAIClient implements IOpenAIClient
     }
 
     /**
+     * Use max_tokens only for clearly older compatibility families.
+     * For everything else, prefer max_completion_tokens.
+     *
+     * @param string $model Model identifier (e.g., "gpt-4o", "o1-preview", "gpt-3.5-turbo")
+     * @return bool True if model uses max_tokens, false if uses max_completion_tokens
+     */
+    private function _isLegacyMaxTokensModel(string $model): bool
+    {
+        if ($this->_isReasoningModel($model) ||
+            $this->_isJsonSchemaSupportedModel($model)) {
+            return false;
+        }
+
+        foreach (static::MODELS_PREFERRING_MAX_TOKENS as $prefix) {
+            if (str_starts_with($model, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Reasoning models (o-series) must use max_completion_tokens.
+     * @param string $model Model identifier
+     * @return bool
+     */
+    private function _isReasoningModel(string $model): bool
+    {
+        return preg_match('/^o\d+([\-\.]|$)/', $model) === 1;
+    }
+
+    /**
+     * Allow native json_schema only for model families we explicitly trust.
+     * Unknown models should not be auto-assumed to support it.
+     *
+     * @param string $model Model identifier
+     * @return bool True if model needs schema in prompt, false if supports native response_format
+     */
+    private function _isJsonSchemaSupportedModel(string $model): bool
+    {
+        foreach (static::MODELS_SUPPORTING_JSON_SCHEMA as $prefix) {
+            if (str_starts_with($model, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Send a chat completion request to the OpenAI API.
      *
      * @param string $model
      * @param ChatMessage[] $messages
      * @param int|null $maxTokens
+     * @param array|null $jsonSchema
      * @return array
      */
-    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null): array
+    private function _sendChatRequest(
+        string $model,
+        array $messages,
+        ?int $maxTokens = null,
+        ?array $jsonSchema = null
+    ): array
     {
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();
@@ -157,8 +250,22 @@ class OpenAIClient implements IOpenAIClient
             'messages' => $messagesPayload,
         ];
 
-        if ($maxTokens !== null) {
-            $data['max_tokens'] = $maxTokens;
+        if ($maxTokens) {
+            $tokenParam = $this->_isLegacyMaxTokensModel($model)
+                ? static::PARAM_MAX_TOKENS
+                : static::PARAM_MAX_COMPLETION_TOKENS;
+            $data[$tokenParam] = $maxTokens;
+        }
+
+        if ($jsonSchema && $this->_isJsonSchemaSupportedModel($model)) {
+            $data['response_format'] = [
+                'type' => 'json_schema',
+                'json_schema' => [
+                    'name' => 'structured_response',
+                    'schema' => $jsonSchema,
+                    'strict' => false
+                ]
+            ];
         }
 
         return $this->request($endpoint, $headers, $data, 'POST');
