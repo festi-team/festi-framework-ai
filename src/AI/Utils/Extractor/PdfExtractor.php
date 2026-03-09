@@ -5,6 +5,7 @@ namespace AI\Utils\Extractor;
 use AI\Exceptions\AIServiceException;
 use AI\Utils\File\FileVerifier;
 use Smalot\PdfParser\Parser;
+use Smalot\PdfParser\Document;
 use Throwable;
 
 /**
@@ -39,19 +40,22 @@ class PdfExtractor implements IDocumentExtractor
         FileVerifier::verifyReadable($filePath);
 
         try {
-            $parser = new Parser();
-            $pdf  = $parser->parseFile($filePath);
-            $text = $pdf->getText();
+            $text = $this->_getFileContent($filePath);
 
             if (!mb_check_encoding($text, static::ENCODING_UTF8)) {
                 $text = mb_scrub($text, static::ENCODING_UTF8);
             }
 
-            if (empty($text)) {
-                throw new AIServiceException(sprintf('No text content found in PDF file: %s', $filePath), 'N/A');
+            if (empty(trim($text))) {
+                throw new AIServiceException(
+                    sprintf('No text content found in PDF file: %s', $filePath),
+                    'N/A'
+                );
             }
 
             return $text;
+        } catch (AIServiceException $exception) {
+            throw $exception;
         } catch (Throwable $exception) {
             throw new AIServiceException(
                 sprintf('Failed to extract text from PDF: %s', $exception->getMessage()),
@@ -61,6 +65,52 @@ class PdfExtractor implements IDocumentExtractor
                 $exception
             );
         }
+    }
+
+    /**
+     * Extract text using smalot/pdfparser library.
+     *
+     * @param string $filePath
+     * @return string
+     */
+    private function _getFileContent(string $filePath): string
+    {
+        $parser = new Parser();
+        $pdf = $parser->parseFile($filePath);
+
+        $text = $pdf->getText();
+
+        if (!empty(trim($text))) {
+            return $text;
+        }
+
+        return $this->_getFileContentByPage($pdf);
+    }
+
+    /**
+     * Fallback: extract text page-by-page, which can succeed
+     * when document-level getText() returns empty on complex PDFs.
+     *
+     * @param Document $pdf
+     * @return string
+     */
+    private function _getFileContentByPage(Document $pdf): string
+    {
+        $text = '';
+
+        foreach ($pdf->getPages() as $page) {
+            if ($page === null) {
+                continue;
+            }
+
+            $pageText = $page->getText();
+
+            if (!empty(trim($pageText))) {
+                $text .= $pageText."\n";
+            }
+        }
+
+        return $text;
     }
 
     /**

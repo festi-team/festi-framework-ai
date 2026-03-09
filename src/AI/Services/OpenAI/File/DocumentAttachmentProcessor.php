@@ -51,15 +51,8 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
             $content = $extractor->getFileContent($filePath, $mimeType, $extension);
 
             return ContentPart::text("\n\n--- Content from ".$basename." ---\n".$content);
-        } catch (Throwable $exception) {
-            $extractorClass = get_class($extractor);
-
-            throw new AIServiceException(
-                sprintf('Document text extraction failed: %s', $exception->getMessage()),
-                'N/A',
-                0,
-                sprintf('File type: %s, Extension: %s, Extractor: %s', $mimeType, $extension, $extractorClass)
-            );
+        } catch (Throwable) {
+            return $this->_getFilePart($filePath, $mimeType, $basename);
         }
     }
 
