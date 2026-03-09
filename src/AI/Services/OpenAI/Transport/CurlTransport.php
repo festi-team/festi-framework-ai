@@ -54,7 +54,16 @@ class CurlTransport implements IHttpTransport
 
         if ($method === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+            $json = json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);
+
+            if ($json === false) {
+                throw new AIServiceException(
+                    sprintf('Failed to encode request data to JSON: %s', json_last_error_msg()),
+                    $url
+                );
+            }
+
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
         }
 
         $response = curl_exec($ch);
