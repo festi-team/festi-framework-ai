@@ -13,6 +13,7 @@ use Throwable;
  */
 class PdfExtractor implements IDocumentExtractor
 {
+    private const ENCODING_UTF8 = 'UTF-8';
     private const MIME_TYPE_PDF = 'application/pdf';
     private const EXTENSION_PDF = 'pdf';
 
@@ -41,6 +42,10 @@ class PdfExtractor implements IDocumentExtractor
             $parser = new Parser();
             $pdf  = $parser->parseFile($filePath);
             $text = $pdf->getText();
+
+            if (!mb_check_encoding($text, static::ENCODING_UTF8)) {
+                $text = mb_scrub($text, static::ENCODING_UTF8);
+            }
 
             if (empty($text)) {
                 throw new AIServiceException(sprintf('No text content found in PDF file: %s', $filePath), 'N/A');
