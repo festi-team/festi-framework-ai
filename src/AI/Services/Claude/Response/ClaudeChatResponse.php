@@ -25,25 +25,25 @@ class ClaudeChatResponse
     private const FIELD_OUTPUT_TOKENS = 'output_tokens';
     private const ENDPOINT_NA         = 'N/A';
 
-    private string $_id;
-    private string $_model;
-    private array $_answers;
-    private ?Usage $_usage;
-    private Metadata $_metadata;
+    private string   $_id;
+    private string   $_model;
+    private array    $_answers;
+    private ?Usage   $_usage;
+    private ?Metadata $_metadata;
 
     /**
      * @param string $id
      * @param string $model
      * @param AIAnswer[] $answers
      * @param Usage|null $usage
-     * @param Metadata $metadata
+     * @param Metadata|null $metadata
      */
     private function __construct(
         string $id,
         string $model,
         array $answers,
         ?Usage $usage,
-        Metadata $metadata
+        ?Metadata $metadata
     )
     {
         $this->_id = $id;
@@ -86,9 +86,9 @@ class ClaudeChatResponse
     }
 
     /**
-     * @return Metadata
+     * @return Metadata|null
      */
-    public function getMetadata(): Metadata
+    public function getMetadata(): ?Metadata
     {
         return $this->_metadata;
     }
@@ -109,16 +109,15 @@ class ClaudeChatResponse
         $role = $data[static::FIELD_ROLE] ?? 'assistant';
         $stopReason = $data[static::FIELD_STOP_REASON] ?? null;
 
-        $content = static::_extractTextContent($data[static::FIELD_CONTENT]);
+        $content = static::_getTextContent($data[static::FIELD_CONTENT]);
 
         $answers = [
             new AIAnswer(0, $content, $role, $stopReason),
         ];
 
         $usage = static::_parseUsage($data[static::FIELD_USAGE] ?? null);
-        $metadata = new Metadata(null, null);
 
-        return new self($data[static::FIELD_ID], $model, $answers, $usage, $metadata);
+        return new self($data[static::FIELD_ID], $model, $answers, $usage, null);
     }
 
     /**
@@ -131,7 +130,7 @@ class ClaudeChatResponse
     {
         if (!isset($data[$field])) {
             throw new AIServiceException(
-                'Response missing required "' . $field . '" field',
+                'Response missing required "'.$field.'" field',
                 static::ENDPOINT_NA
             );
         }
@@ -143,7 +142,7 @@ class ClaudeChatResponse
 
         if (isset($typeChecks[$type]) && !$typeChecks[$type]($data[$field])) {
             throw new AIServiceException(
-                '"' . $field . '" must be a ' . $type,
+                '"'.$field.'" must be a '.$type,
                 static::ENDPOINT_NA
             );
         }
@@ -155,7 +154,7 @@ class ClaudeChatResponse
      * @param array $contentBlocks
      * @return string
      */
-    private static function _extractTextContent(array $contentBlocks): string
+    private static function _getTextContent(array $contentBlocks): string
     {
         $result = '';
 
@@ -163,8 +162,7 @@ class ClaudeChatResponse
             if (is_array($block)
                 && isset($block[static::FIELD_TYPE])
                 && $block[static::FIELD_TYPE] === static::FIELD_TEXT
-                && isset($block[static::FIELD_TEXT])
-            ) {
+                && isset($block[static::FIELD_TEXT])) {
                 $result .= $block[static::FIELD_TEXT];
             }
         }

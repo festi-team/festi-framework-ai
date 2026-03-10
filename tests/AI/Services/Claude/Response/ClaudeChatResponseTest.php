@@ -71,9 +71,7 @@ class ClaudeChatResponseTest extends TestCase
         $data = $this->_getValidResponseData();
         $response = ClaudeChatResponse::fromArray($data);
 
-        $metadata = $response->getMetadata();
-        $this->assertNull($metadata->getCreated());
-        $this->assertNull($metadata->getSystemFingerprint());
+        $this->assertNull($response->getMetadata());
     }
 
     public function testFromArrayThrowsOnMissingId(): void

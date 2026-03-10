@@ -100,7 +100,7 @@ class ClaudeMessageContentBuilder
 
         $extractor = $this->_extractorRegistry->find($mimeType, $extension);
 
-        if ($extractor !== null) {
+        if ($extractor) {
             return ClaudeContentPart::text($extractor->getFileContent($filePath, $mimeType, $extension));
         }
 

@@ -15,7 +15,6 @@ class AIConfig implements IAIConfig
 
     private ?int $maxTokens;
 
-
     public function __construct(
         string $model,
         ?string $apiKey = null,

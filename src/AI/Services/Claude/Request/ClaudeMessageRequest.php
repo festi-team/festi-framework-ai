@@ -10,6 +10,8 @@ use AI\Services\Claude\Message\ClaudeMessage;
  */
 class ClaudeMessageRequest
 {
+    private const DEFAULT_MAX_TOKENS = 1024;
+
     /** @var ClaudeMessage[] */
     private array $_messages;
     private string $_model;
@@ -28,7 +30,7 @@ class ClaudeMessageRequest
         array $messages,
         string $model,
         ?string $system = null,
-        int $maxTokens = 1024,
+        int $maxTokens = self::DEFAULT_MAX_TOKENS,
         array $files = []
     )
     {

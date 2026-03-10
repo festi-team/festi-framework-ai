@@ -19,10 +19,10 @@ use AI\Utils\Transport\IHttpTransport;
  */
 class ClaudeClient implements IClaudeClient
 {
-    private IAIConfig $_config;
-    private IHttpTransport $_transport;
-    private string $_anthropicVersion;
-    private IDocumentExtractorRegistry $_extractorRegistry;
+    private IAIConfig                   $_config;
+    private IHttpTransport              $_transport;
+    private string                      $_anthropicVersion;
+    private IDocumentExtractorRegistry  $_extractorRegistry;
     private ClaudeMessageContentBuilder $_messageContentBuilder;
 
     /**
@@ -87,7 +87,7 @@ class ClaudeClient implements IClaudeClient
         );
 
         $messagesPayload = array_map(
-            fn(ClaudeMessage $m) => $m->toArray(),
+            fn(ClaudeMessage $message) => $message->toArray(),
             $enhancedMessages
         );
 

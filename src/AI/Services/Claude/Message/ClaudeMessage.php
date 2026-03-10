@@ -2,6 +2,8 @@
 
 namespace AI\Services\Claude\Message;
 
+use AI\Exceptions\AIServiceException;
+
 /**
  * Value object for Claude chat message.
  * Ensures type safety for role and content.
@@ -21,13 +23,14 @@ class ClaudeMessage
     /**
      * @param string $role Message role ('user' or 'assistant')
      * @param string|array $content Message content: string or array of content parts for multimodal
-     * @throws \InvalidArgumentException If the role is not 'user' or 'assistant'
+     * @throws AIServiceException If the role is not 'user' or 'assistant'
      */
     public function __construct(string $role, string|array $content)
     {
-        if (!in_array($role, self::ALLOWED_ROLES, true)) {
-            throw new \InvalidArgumentException(
-                sprintf("Invalid role '%s'. Allowed roles: %s", $role, implode(', ', self::ALLOWED_ROLES))
+        if (!in_array($role, static::ALLOWED_ROLES, true)) {
+            throw new AIServiceException(
+                sprintf("Invalid role '%s'. Allowed roles: %s", $role, implode(', ', static::ALLOWED_ROLES)),
+                'N/A'
             );
         }
 
