@@ -6,12 +6,12 @@ use AI\Exceptions\AIServiceException;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use PHPUnit\Framework\TestCase;
 
-class ClaudeMessageContentBuilderTest extends TestCase
+class MessageContentBuilderTest extends TestCase
 {
     public function testGetPreparedWithFilesThrowsOnNonExistentFile(): void
     {
-        $builder = new ClaudeMessageContentBuilder();
-        $messages = [new ClaudeMessage('user', 'Analyze this file')];
+        $builder = new MessageContentBuilder();
+        $messages = [new ChatMessage('user', 'Analyze this file')];
 
         $this->expectException(AIServiceException::class);
         $this->expectExceptionMessage('File does not exist');
@@ -27,8 +27,8 @@ class ClaudeMessageContentBuilderTest extends TestCase
         $mockRegistry = $this->createMock(IDocumentExtractorRegistry::class);
         $mockRegistry->method('find')->willReturn(null);
 
-        $builder = new ClaudeMessageContentBuilder($mockRegistry);
-        $messages = [new ClaudeMessage('user', 'Analyze this')];
+        $builder = new MessageContentBuilder($mockRegistry);
+        $messages = [new ChatMessage('user', 'Analyze this')];
 
         try {
             $this->expectException(AIServiceException::class);
@@ -48,8 +48,8 @@ class ClaudeMessageContentBuilderTest extends TestCase
         $mockRegistry = $this->createMock(IDocumentExtractorRegistry::class);
         $mockRegistry->method('find')->willReturn(null);
 
-        $builder = new ClaudeMessageContentBuilder($mockRegistry);
-        $messages = [new ClaudeMessage('user', 'Analyze this')];
+        $builder = new MessageContentBuilder($mockRegistry);
+        $messages = [new ChatMessage('user', 'Analyze this')];
 
         try {
             $result = $builder->getPreparedWithFiles($messages, [$tmpFile]);
@@ -68,8 +68,8 @@ class ClaudeMessageContentBuilderTest extends TestCase
 
     public function testGetPreparedWithEmptyFilesReturnsOriginalMessages(): void
     {
-        $builder = new ClaudeMessageContentBuilder();
-        $messages = [new ClaudeMessage('user', 'Hello')];
+        $builder = new MessageContentBuilder();
+        $messages = [new ChatMessage('user', 'Hello')];
 
         $result = $builder->getPreparedWithFiles($messages, []);
 

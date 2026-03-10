@@ -7,8 +7,8 @@ use AI\Exceptions\AIServiceException;
 use AI\Prompt\IPrompt;
 use AI\Response\AIResponse;
 use AI\Services\Claude\IClaudeClient;
-use AI\Services\Claude\Message\ClaudeMessage;
-use AI\Services\Claude\Request\ClaudeMessageRequest;
+use AI\Services\Claude\Message\ChatMessage;
+use AI\Services\Claude\Request\ChatMessageRequest;
 
 /**
  * Claude AI service implementing IAIConnection.
@@ -77,12 +77,12 @@ class ClaudeService implements IAIConnection
         }
 
         $messages = [
-            new ClaudeMessage('user', (string) $prompt),
+            new ChatMessage('user', (string) $prompt),
         ];
 
         $system = $prompt->getRole();
 
-        $request = new ClaudeMessageRequest(
+        $request = new ChatMessageRequest(
             $messages,
             $this->_config->getModel(),
             $system,

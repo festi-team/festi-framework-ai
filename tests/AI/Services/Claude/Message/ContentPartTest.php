@@ -4,11 +4,11 @@ namespace AI\Services\Claude\Message;
 
 use PHPUnit\Framework\TestCase;
 
-class ClaudeContentPartTest extends TestCase
+class ContentPartTest extends TestCase
 {
     public function testTextFactory(): void
     {
-        $part = ClaudeContentPart::text('Hello world');
+        $part = ContentPart::text('Hello world');
 
         $this->assertSame('text', $part->getType());
         $expected = [
@@ -21,7 +21,7 @@ class ClaudeContentPartTest extends TestCase
 
     public function testImageFactory(): void
     {
-        $part = ClaudeContentPart::image('image/jpeg', 'base64data');
+        $part = ContentPart::image('image/jpeg', 'base64data');
 
         $this->assertSame('image', $part->getType());
         $expected = [
@@ -38,7 +38,7 @@ class ClaudeContentPartTest extends TestCase
 
     public function testDocumentFactory(): void
     {
-        $part = ClaudeContentPart::document('application/pdf', 'pdfbase64');
+        $part = ContentPart::document('application/pdf', 'pdfbase64');
 
         $this->assertSame('document', $part->getType());
         $expected = [

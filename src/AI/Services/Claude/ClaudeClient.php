@@ -4,9 +4,9 @@ namespace AI\Services\Claude;
 
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
-use AI\Services\Claude\Message\ClaudeMessage;
-use AI\Services\Claude\Message\ClaudeMessageContentBuilder;
-use AI\Services\Claude\Request\ClaudeMessageRequest;
+use AI\Services\Claude\Message\ChatMessage;
+use AI\Services\Claude\Message\MessageContentBuilder;
+use AI\Services\Claude\Request\ChatMessageRequest;
 use AI\Services\Claude\Response\ClaudeChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
@@ -29,21 +29,21 @@ class ClaudeClient implements IClaudeClient
     private IHttpTransport              $_transport;
     private string                      $_anthropicVersion;
     private IDocumentExtractorRegistry  $_extractorRegistry;
-    private ClaudeMessageContentBuilder $_messageContentBuilder;
+    private MessageContentBuilder $_messageContentBuilder;
 
     /**
      * @param IAIConfig $config
      * @param IHttpTransport|null $transport
      * @param string $anthropicVersion API version header value
      * @param IDocumentExtractorRegistry|null $extractorRegistry
-     * @param ClaudeMessageContentBuilder|null $messageContentBuilder
+     * @param MessageContentBuilder|null $messageContentBuilder
      */
     public function __construct(
         IAIConfig $config,
         ?IHttpTransport $transport = null,
         string $anthropicVersion = self::DEFAULT_API_VERSION,
         ?IDocumentExtractorRegistry $extractorRegistry = null,
-        ?ClaudeMessageContentBuilder $messageContentBuilder = null
+        ?MessageContentBuilder $messageContentBuilder = null
     )
     {
         $this->_config = $config;
@@ -51,7 +51,7 @@ class ClaudeClient implements IClaudeClient
         $this->_anthropicVersion = $anthropicVersion;
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_messageContentBuilder = $messageContentBuilder
-            ?? new ClaudeMessageContentBuilder($this->_extractorRegistry);
+            ?? new MessageContentBuilder($this->_extractorRegistry);
     }
 
     /**
@@ -82,10 +82,10 @@ class ClaudeClient implements IClaudeClient
     /**
      * Send a message to the Claude Messages API.
      *
-     * @param ClaudeMessageRequest $request
+     * @param ChatMessageRequest $request
      * @return AIResponse
      */
-    public function sendMessage(ClaudeMessageRequest $request): AIResponse
+    public function sendMessage(ChatMessageRequest $request): AIResponse
     {
         $enhancedMessages = $this->_messageContentBuilder->getPreparedWithFiles(
             $request->getMessages(),
@@ -93,7 +93,7 @@ class ClaudeClient implements IClaudeClient
         );
 
         $messagesPayload = array_map(
-            fn(ClaudeMessage $message) => $message->toArray(),
+            fn(ChatMessage $message) => $message->toArray(),
             $enhancedMessages
         );
 

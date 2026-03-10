@@ -6,7 +6,7 @@ namespace AI\Services\Claude\Message;
  * Value object for Claude message content parts.
  * Factory methods produce Claude's multimodal format (text, image, document).
  */
-class ClaudeContentPart
+class ContentPart
 {
     private const TYPE_TEXT     = 'text';
     private const TYPE_IMAGE    = 'image';

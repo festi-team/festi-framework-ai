@@ -2,17 +2,17 @@
 
 namespace AI\Services\Claude\Request;
 
-use AI\Services\Claude\Message\ClaudeMessage;
+use AI\Services\Claude\Message\ChatMessage;
 
 /**
  * Request DTO for Claude Messages API.
  * Claude requires max_tokens (unlike OpenAI where it's optional).
  */
-class ClaudeMessageRequest
+class ChatMessageRequest
 {
     private const DEFAULT_MAX_TOKENS = 1024;
 
-    /** @var ClaudeMessage[] */
+    /** @var ChatMessage[] */
     private array $_messages;
     private string $_model;
     private ?string $_system;
@@ -20,7 +20,7 @@ class ClaudeMessageRequest
     private array $_files;
 
     /**
-     * @param ClaudeMessage[] $messages
+     * @param ChatMessage[] $messages
      * @param string $model
      * @param string|null $system System prompt (sent as top-level field in Claude API)
      * @param int $maxTokens Claude requires max_tokens (default 1024)
@@ -42,7 +42,7 @@ class ClaudeMessageRequest
     }
 
     /**
-     * @return ClaudeMessage[]
+     * @return ChatMessage[]
      */
     public function getMessages(): array
     {

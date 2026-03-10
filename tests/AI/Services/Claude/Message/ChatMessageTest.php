@@ -4,11 +4,11 @@ namespace AI\Services\Claude\Message;
 
 use PHPUnit\Framework\TestCase;
 
-class ClaudeMessageTest extends TestCase
+class ChatMessageTest extends TestCase
 {
     public function testToArrayWithStringContent(): void
     {
-        $message = new ClaudeMessage('user', 'Hello, Claude!');
+        $message = new ChatMessage('user', 'Hello, Claude!');
         $result = $message->toArray();
 
         $expected = [
@@ -26,7 +26,7 @@ class ClaudeMessageTest extends TestCase
             ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/jpeg', 'data' => 'abc123']],
         ];
 
-        $message = new ClaudeMessage('user', $content);
+        $message = new ChatMessage('user', $content);
         $result = $message->toArray();
 
         $this->assertSame('user', $result['role']);
@@ -35,7 +35,7 @@ class ClaudeMessageTest extends TestCase
 
     public function testGetters(): void
     {
-        $message = new ClaudeMessage('assistant', 'Response text');
+        $message = new ChatMessage('assistant', 'Response text');
 
         $this->assertSame('assistant', $message->getRole());
         $this->assertSame('Response text', $message->getContent());

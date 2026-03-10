@@ -17,6 +17,7 @@ use AI\Utils\File\FileInfo;
 class MessageContentBuilder implements IMessageContentBuilder
 {
     private const CONTENT_TYPE_TEXT = 'text';
+    private const ROLE_USER = 'user';
 
     private IFileAttachmentProcessor $_imageProcessor;
     private IFileAttachmentProcessor $_documentProcessor;
@@ -51,10 +52,37 @@ class MessageContentBuilder implements IMessageContentBuilder
             return $messages;
         }
 
-        return array_map(
-            fn(ChatMessage $message) => $this->_getPreparedWithContentParts($message, $files),
-            $messages
+        $lastUserIndex = $this->_findLastUserMessageIndex($messages);
+
+        if ($lastUserIndex === null) {
+            return $messages;
+        }
+
+        $messages[$lastUserIndex] = $this->_getPreparedWithContentParts(
+            $messages[$lastUserIndex],
+            $files
         );
+
+        return $messages;
+    }
+
+    /**
+     * Find the index of the last message with role 'user'.
+     *
+     * @param ChatMessage[] $messages
+     * @return int|null
+     */
+    private function _findLastUserMessageIndex(array $messages): ?int
+    {
+        $lastIndex = null;
+
+        foreach ($messages as $index => $message) {
+            if ($message->getRole() === static::ROLE_USER) {
+                $lastIndex = $index;
+            }
+        }
+
+        return $lastIndex;
     }
 
     /**

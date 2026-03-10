@@ -8,7 +8,7 @@ use AI\Exceptions\AIServiceException;
  * Value object for Claude chat message.
  * Ensures type safety for role and content.
  */
-class ClaudeMessage
+class ChatMessage
 {
     private const FIELD_ROLE    = 'role';
     private const FIELD_CONTENT = 'content';
