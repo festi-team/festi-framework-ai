@@ -303,7 +303,7 @@ $client->registerDocumentExtractor(new CustomExtractor());
 
 **Custom extractors with new extensions:**
 
-Custom extractors work with any file extension. If a registered extractor supports the file type (by MIME/extension), its extracted text is sent as a "text" part. If no extractor matches, the file is sent as a "file" part (base64) and the LLM reads it server-side.
+Custom extractors work with any file extension. If a registered extractor supports the file type (by MIME/extension), its extracted text is sent as a "text" part. If no extractor matches and the file is a PDF, it is sent as a "file" part (base64) so the OpenAI API reads it server-side. For other unsupported file types, an `AIServiceException` is thrown.
 
 **Extractor priority:**
 
@@ -311,11 +311,15 @@ Extractors are checked in registration order. The first extractor that returns `
 
 #### When no extractor is registered
 
-Non-image files without a matching extractor are still sent: the file is read as raw bytes, base64-encoded, and added as a content part with `type: "file"` so the OpenAI API / LLM reads it server-side (e.g. PDFs via the [File inputs](https://platform.openai.com/docs/guides/pdf-files) flow). No extraction is done in PHP.
+PDF files without a matching extractor are sent as raw bytes (base64-encoded) with `type: "file"` so the OpenAI API reads them server-side via the [File inputs](https://platform.openai.com/docs/guides/pdf-files) flow. For other file types without a registered extractor, an `AIServiceException` is thrown.
 
 #### Error handling
 
-Errors are thrown only when the file cannot be read, or when a registered extractor fails during extraction. The exception includes file path, MIME/extension, and (for extraction failures) the extractor class.
+Errors are thrown when:
+- The file cannot be read
+- A registered extractor throws during extraction
+- No extractor is registered and the file type is not supported for base64 fallback (only PDF is supported)
+- An extractor returns empty text and the file type is not supported for base64 fallback
 
 #### Supported file types
 
@@ -324,10 +328,13 @@ Errors are thrown only when the file cannot be read, or when a registered extrac
 
 **Documents with default extractors** (text extracted in PHP and sent as "text" part):
 - **SimpleTextExtractor:** `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
-- **PdfExtractor:** `pdf` (requires `smalot/pdfparser`)
+- **PdfExtractor:** `pdf` (requires `smalot/pdfparser`). If text extraction returns empty (e.g. complex styled PDFs), the file is sent as base64 `type: "file"` for OpenAI to read server-side.
 
-**Documents with no extractor:**
-- Sent as `type: "file"` (base64); the LLM reads them server-side. Any other file type falls into this category unless you register a custom extractor.
+**PDF files with no extractor:**
+- Sent as `type: "file"` (base64); the OpenAI API reads them server-side.
+
+**Other documents with no extractor:**
+- An `AIServiceException` is thrown. Register a custom extractor to support additional file types.
 
 ### OpenAIClient chat completions
 
