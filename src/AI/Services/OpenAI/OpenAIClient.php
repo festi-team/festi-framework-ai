@@ -12,8 +12,8 @@ use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Message\ChatMessage;
 use AI\Services\OpenAI\Message\IMessageContentBuilder;
 use AI\Services\OpenAI\Message\MessageContentBuilder;
-use AI\Services\OpenAI\Transport\IHttpTransport;
-use AI\Services\OpenAI\Transport\CurlTransport;
+use AI\Utils\Transport\IHttpTransport;
+use AI\Utils\Transport\CurlTransport;
 
 class OpenAIClient implements IOpenAIClient
 {
@@ -233,12 +233,7 @@ class OpenAIClient implements IOpenAIClient
      * @param array|null $jsonSchema
      * @return array
      */
-    private function _sendChatRequest(
-        string $model,
-        array $messages,
-        ?int $maxTokens = null,
-        ?array $jsonSchema = null
-    ): array
+    private function _sendChatRequest(string $model, array $messages, ?int $maxTokens = null, ?array $jsonSchema = null): array
     {
         $endpoint = 'chat/completions';
         $headers = $this->_getDefaultHeaders();

@@ -1,6 +1,6 @@
 <?php
 
-namespace AI\Services\OpenAI\Transport;
+namespace AI\Utils\Transport;
 
 use AI\Exceptions\AIServiceException;
 
