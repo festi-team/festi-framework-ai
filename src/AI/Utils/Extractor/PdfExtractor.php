@@ -40,22 +40,13 @@ class PdfExtractor implements IDocumentExtractor
         FileVerifier::verifyReadable($filePath);
 
         try {
-            $text = $this->_getFileContent($filePath);
+            $text = $this->_getFileContentByPath($filePath);
 
             if (!mb_check_encoding($text, static::ENCODING_UTF8)) {
                 $text = mb_scrub($text, static::ENCODING_UTF8);
             }
 
-            if (empty(trim($text))) {
-                throw new AIServiceException(
-                    sprintf('No text content found in PDF file: %s', $filePath),
-                    'N/A'
-                );
-            }
-
             return $text;
-        } catch (AIServiceException $exception) {
-            throw $exception;
         } catch (Throwable $exception) {
             throw new AIServiceException(
                 sprintf('Failed to extract text from PDF: %s', $exception->getMessage()),
@@ -73,7 +64,7 @@ class PdfExtractor implements IDocumentExtractor
      * @param string $filePath
      * @return string
      */
-    private function _getFileContent(string $filePath): string
+    private function _getFileContentByPath(string $filePath): string
     {
         $parser = new Parser();
         $pdf = $parser->parseFile($filePath);

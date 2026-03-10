@@ -44,16 +44,56 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
         $basename = basename($filePath);
 
         if ($extractor === null) {
-            return $this->_getFilePart($filePath, $mimeType, $basename);
+            if ($this->_isSupportedFilePart($mimeType)) {
+                return $this->_getFilePart($filePath, $mimeType, $basename);
+            }
+
+            throw new AIServiceException(
+                sprintf('No extractor registered for file: %s (%s)', $basename, $mimeType),
+                'N/A'
+            );
         }
 
         try {
             $content = $extractor->getFileContent($filePath, $mimeType, $extension);
 
-            return ContentPart::text("\n\n--- Content from ".$basename." ---\n".$content);
-        } catch (Throwable) {
-            return $this->_getFilePart($filePath, $mimeType, $basename);
+            if (!empty(trim($content))) {
+                return ContentPart::text(
+                    "\n\n--- Content from ".$basename." ---\n".$content
+                );
+            }
+
+            if ($this->_isSupportedFilePart($mimeType)) {
+                return $this->_getFilePart($filePath, $mimeType, $basename);
+            }
+
+            throw new AIServiceException(
+                sprintf('No text content extracted from file: %s', $filePath),
+                'N/A'
+            );
+        } catch (AIServiceException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            throw new AIServiceException(
+                sprintf(
+                    'Document text extraction failed: %s',
+                    $exception->getMessage()
+                ),
+                'N/A'
+            );
         }
+    }
+
+    /**
+     * Check if the OpenAI API supports sending this file type
+     * as a base64 file content part.
+     *
+     * @param string $mimeType
+     * @return bool
+     */
+    private function _isSupportedFilePart(string $mimeType): bool
+    {
+        return $mimeType === 'application/pdf';
     }
 
     /**
