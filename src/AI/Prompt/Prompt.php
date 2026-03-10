@@ -179,4 +179,9 @@ class Prompt implements IPrompt
     {
         return $this->_files;
     }
+
+    public function getRole(): ?string
+    {
+        return $this->_role;
+    }
 }

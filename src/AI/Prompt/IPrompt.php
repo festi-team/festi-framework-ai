@@ -70,4 +70,11 @@ interface IPrompt
      */
     public function getFiles(): array;
 
+    /**
+     * Get the role for the prompt.
+     *
+     * @return string|null The role, or null if not set.
+     */
+    public function getRole(): ?string;
+
 }
