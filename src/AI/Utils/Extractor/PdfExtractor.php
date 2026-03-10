@@ -46,7 +46,7 @@ class PdfExtractor implements IDocumentExtractor
                 $text = mb_scrub($text, static::ENCODING_UTF8);
             }
 
-            return $text;
+            return trim($text);
         } catch (Throwable $exception) {
             throw new AIServiceException(
                 sprintf('Failed to extract text from PDF: %s', $exception->getMessage()),
@@ -87,7 +87,7 @@ class PdfExtractor implements IDocumentExtractor
      */
     private function _getFileContentByPage(Document $pdf): string
     {
-        $text = '';
+        $pages = [];
 
         foreach ($pdf->getPages() as $page) {
             if ($page === null) {
@@ -97,11 +97,11 @@ class PdfExtractor implements IDocumentExtractor
             $pageText = $page->getText();
 
             if (!empty(trim($pageText))) {
-                $text .= $pageText."\n";
+                $pages[] = $pageText;
             }
         }
 
-        return $text;
+        return implode("\n", $pages);
     }
 
     /**

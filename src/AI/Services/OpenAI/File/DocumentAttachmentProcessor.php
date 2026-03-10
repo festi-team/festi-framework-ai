@@ -72,6 +72,10 @@ class DocumentAttachmentProcessor implements IFileAttachmentProcessor
                 'N/A'
             );
         } catch (AIServiceException $exception) {
+            if ($this->_isSupportedFilePart($mimeType)) {
+                return $this->_getFilePart($filePath, $mimeType, $basename);
+            }
+
             throw $exception;
         } catch (Throwable $exception) {
             throw new AIServiceException(
