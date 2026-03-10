@@ -19,6 +19,12 @@ use AI\Utils\Transport\IHttpTransport;
  */
 class ClaudeClient implements IClaudeClient
 {
+    private const DEFAULT_API_VERSION = '2023-06-01';
+    private const FIELD_MODEL         = 'model';
+    private const FIELD_MESSAGES      = 'messages';
+    private const FIELD_MAX_TOKENS    = 'max_tokens';
+    private const FIELD_SYSTEM        = 'system';
+
     private IAIConfig                   $_config;
     private IHttpTransport              $_transport;
     private string                      $_anthropicVersion;
@@ -35,7 +41,7 @@ class ClaudeClient implements IClaudeClient
     public function __construct(
         IAIConfig $config,
         ?IHttpTransport $transport = null,
-        string $anthropicVersion = '2023-06-01',
+        string $anthropicVersion = self::DEFAULT_API_VERSION,
         ?IDocumentExtractorRegistry $extractorRegistry = null,
         ?ClaudeMessageContentBuilder $messageContentBuilder = null
     )
@@ -92,13 +98,13 @@ class ClaudeClient implements IClaudeClient
         );
 
         $data = [
-            'model'      => $request->getModel(),
-            'messages'   => $messagesPayload,
-            'max_tokens' => $request->getMaxTokens(),
+            static::FIELD_MODEL      => $request->getModel(),
+            static::FIELD_MESSAGES   => $messagesPayload,
+            static::FIELD_MAX_TOKENS => $request->getMaxTokens(),
         ];
 
         if ($request->getSystem()) {
-            $data['system'] = $request->getSystem();
+            $data[static::FIELD_SYSTEM] = $request->getSystem();
         }
 
         $headers = $this->_getDefaultHeaders();
