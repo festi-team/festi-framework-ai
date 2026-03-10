@@ -1,49 +1,116 @@
 # Festi AI
 
+A PHP library providing a unified interface for multiple AI providers: **OpenAI**, **Claude (Anthropic)**, and **Ollama** (local models).
+
+## Requirements
+
+- PHP >= 8.0
+- ext-curl
+
+## Installation
+
+```bash
+composer require festi-team/festi-framework-ai
+```
 
 ## TODO
 
 - [ ] Add support [Function Calling](https://platform.openai.com/docs/guides/function-calling)
 
-
 ## Usage
 
+All services implement the `IAIConnection` interface with three methods: `connect()`, `ask(IPrompt $prompt)`, and `disconnect()`.
+
+### OpenAI
+
 ```php
+use AI\Config\AIConfig;
+use AI\Services\OpenAIService;
+use AI\Services\OpenAI\OpenAIClient;
+use AI\Prompt\Prompt;
+
 $prompt = (new Prompt())
     ->addCondition("What is the capital of France?")
     ->addCondition("Please provide a brief explanation.");
 
-
-$modelId = "gpt-3.5-turbo";
-$apiKey = "sk-proj-XXX";
-$orgId = "org-XXX";
-
-$config = new AIConfig($modelId, $apiKey, $orgId);
-
-var_dump($config);
+$config = new AIConfig(
+    model: 'gpt-4o',
+    apiKey: 'sk-proj-XXX',
+    orgId: 'org-XXX'
+);
 
 $connector = new OpenAIService($config, new OpenAIClient($config));
-
 $connector->connect();
 
 $response = $connector->ask($prompt);
-var_dump($response->getAnswer()->getContent());
+echo $response->getAnswer()->getContent();
+```
 
-$config = new AiConfig(
-    modelId: 'phi3:latest',
-    apiKey: null, // No API key for local setup
+### Claude (Anthropic)
+
+```php
+use AI\Config\AIConfig;
+use AI\Services\ClaudeService;
+use AI\Services\Claude\ClaudeClient;
+use AI\Prompt\Prompt;
+
+$prompt = (new Prompt())
+    ->addCondition("What is the capital of France?")
+    ->addCondition("Please provide a brief explanation.");
+
+$config = new AIConfig(
+    model: 'claude-sonnet-4-20250514',
+    apiKey: 'sk-ant-XXX',
+    endpoint: 'https://api.anthropic.com/v1/',
+    maxTokens: 2048 // Claude requires max_tokens (default: 1024)
+);
+
+$connector = new ClaudeService($config, new ClaudeClient($config));
+$connector->connect();
+
+$response = $connector->ask($prompt);
+echo $response->getAnswer()->getContent();
+```
+
+**Notes:**
+- Claude requires the `max_tokens` parameter. Set it via `AIConfig` or it defaults to `1024`.
+- The `role` set on the `Prompt` is sent as Claude's top-level `system` parameter.
+
+### Ollama (Local Models)
+
+```php
+use AI\Config\AIConfig;
+use AI\Services\OllamaService;
+use AI\Services\Ollama\OllamaClient;
+use AI\Prompt\Prompt;
+
+$prompt = (new Prompt())
+    ->addCondition("What is the capital of France?")
+    ->addCondition("Please provide a brief explanation.");
+
+$config = new AIConfig(
+    model: 'phi3:latest',
+    apiKey: null,
     endpoint: 'http://localhost:11434/v1/'
 );
 
-
 $connector = new OllamaService($config, new OllamaClient($config));
-
 $connector->connect();
 
 $response = $connector->ask($prompt);
-var_dump($response->getAnswer()->getContent());
-
+echo $response->getAnswer()->getContent();
 ```
+
+### AIConfig Parameters
+
+| Parameter    | Type      | Default                       | Description                                  |
+|-------------|-----------|-------------------------------|----------------------------------------------|
+| `model`     | `string`  | *(required)*                  | Model ID (e.g. `gpt-4o`, `claude-sonnet-4-20250514`) |
+| `apiKey`    | `?string` | `null`                        | API key (not needed for local Ollama)        |
+| `orgId`     | `?string` | `null`                        | Organization ID (OpenAI only)                |
+| `endpoint`  | `?string` | `https://api.openai.com/v1/`  | API base URL                                 |
+| `timeout`   | `int`     | `30`                          | HTTP request timeout in seconds              |
+| `maxTokens` | `?int`    | `null`                        | Max tokens for response (required for Claude)|
 
 ### Load and save a prompt to a JSON file
 
@@ -197,18 +264,25 @@ $results = $processor->processAllBills();
 
 ### Document File Processing
 
-The `OpenAIClient` supports processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF files, you can register optional extractors.
+Both `OpenAIClient` and `ClaudeClient` support processing various document file types through an extensible extractor system. By default, text-based files (TXT, CSV, JSON, XML, Markdown, etc.) are automatically supported. For PDF files, you can register optional extractors.
 
-#### Default Text Extractor
+#### Default Extractors
 
-The `SimpleTextExtractor` is automatically registered and supports common text file formats:
+The `DocumentTextExtractorRegistry` automatically registers two extractors:
+
+**1. SimpleTextExtractor** — supports common text file formats:
 
 - **Extensions**: `txt`, `csv`, `json`, `xml`, `md`, `markdown`, `log`, `ini`, `conf`, `yaml`, `yml`
 - **MIME Types**: `text/plain`, `text/csv`, `application/json`, `text/xml`, `application/xml`, `text/markdown`, `text/x-log`
 
 **Encoding:** Content is normalized to UTF-8. If the file is not valid UTF-8, encoding is detected from `UTF-8`, `ISO-8859-1`, `Windows-1252`, and `ASCII` (fallback: `ISO-8859-1`), then converted with `iconv(…, 'UTF-8//IGNORE', …)`. Invalid characters are dropped. If conversion fails, `AIServiceException` is thrown.
 
-Text files work immediately without any configuration:
+**2. PdfExtractor** — supports PDF files (requires `smalot/pdfparser`):
+
+- **Extensions**: `pdf`
+- Extracts text from PDF pages. If extraction returns empty (e.g. complex styled PDFs), the file is sent as base64 for the API to read server-side (OpenAI) or as plain text fallback (Claude).
+
+Both extractors work immediately without any configuration:
 
 ```php
 use AI\Config\AIConfig;
@@ -230,31 +304,46 @@ $response = $service->ask($prompt);
 echo $response->getAnswer()->getContent();
 ```
 
-#### Custom Extractors for PDF
+**With ClaudeClient:**
 
-For PDF files, you need to install optional dependencies and register extractors:
+```php
+use AI\Config\AIConfig;
+use AI\Services\ClaudeService;
+use AI\Services\Claude\ClaudeClient;
+use AI\Prompt\Prompt;
 
-**1. Install optional dependencies:**
+$config = new AIConfig(
+    model: 'claude-sonnet-4-20250514',
+    apiKey: 'sk-ant-XXX',
+    endpoint: 'https://api.anthropic.com/v1/',
+    maxTokens: 2048
+);
+$client = new ClaudeClient($config);
+$service = new ClaudeService($config, $client);
+$service->connect();
+
+// Process a text file - works automatically!
+$prompt = (new Prompt())
+    ->addCondition("Summarize the content of this file:")
+    ->addFile('document.txt');
+
+$response = $service->ask($prompt);
+echo $response->getAnswer()->getContent();
+```
+
+Claude handles images as `image` content parts and extracted text as `text` content parts. Files that are not images and have no registered extractor are sent as plain text if they are valid UTF-8.
+
+#### PDF Support
+
+PDF extraction is registered by default via `PdfExtractor`. It requires the `smalot/pdfparser` package:
 
 ```bash
-# For PDF files
 composer require smalot/pdfparser
 ```
 
-**2. Register extractor:**
+Once installed, PDF files work automatically:
 
 ```php
-use AI\Utils\Extractor\PdfExtractor;
-
-$client = new OpenAIClient($config);
-
-// Register PDF extractor
-$client->registerDocumentExtractor(new PdfExtractor());
-
-$service = new OpenAIService($config, $client);
-$service->connect();
-
-// Now PDF files work!
 $prompt = (new Prompt())
     ->addCondition("Extract key points from this document:")
     ->addFile('report.pdf');
@@ -309,9 +398,11 @@ Custom extractors work with any file extension. If a registered extractor suppor
 
 Extractors are checked in registration order. The first extractor that returns `true` from `isSupportFileType()` will be used. Register more specific extractors before general ones.
 
-#### When no extractor is registered
+#### Unsupported file types
 
-PDF files without a matching extractor are sent as raw bytes (base64-encoded) with `type: "file"` so the OpenAI API reads them server-side via the [File inputs](https://platform.openai.com/docs/guides/pdf-files) flow. For other file types without a registered extractor, an `AIServiceException` is thrown.
+For file types without a registered extractor:
+- **OpenAI**: PDF files are sent as raw bytes (base64-encoded) with `type: "file"` so the OpenAI API reads them server-side. Other unsupported types throw `AIServiceException`.
+- **Claude**: Files that are valid UTF-8 are sent as text content. Binary files throw `AIServiceException`.
 
 #### Error handling
 
@@ -359,6 +450,34 @@ $response = $client->chatCompletions($request);
 - **model**: Model (e.g. `gpt-4o`, `gpt-3.5-turbo`).
 - **files**: Optional array of file paths; content is prepared via registered extractors or sent as base64.
 - **maxTokens**: Optional. Caps the length of the model response; reduces cost and latency. Omit or pass `null` to use the provider default.
+
+### ClaudeClient Messages API
+
+When calling the Claude API directly via `ClaudeClient`, use `sendMessage()`:
+
+```php
+use AI\Services\Claude\ClaudeClient;
+use AI\Services\Claude\Message\ClaudeMessage;
+use AI\Services\Claude\Request\ClaudeMessageRequest;
+
+$client = new ClaudeClient($config);
+
+$request = new ClaudeMessageRequest(
+    $messages,   // ClaudeMessage[]
+    $model,      // string, e.g. 'claude-sonnet-4-20250514'
+    $system,     // string|null, system prompt (optional)
+    $maxTokens,  // int, required (default 1024)
+    $files       // array of file paths (optional, default [])
+);
+
+$response = $client->sendMessage($request);
+```
+
+- **messages**: Array of `AI\Services\Claude\Message\ClaudeMessage` instances (role: `user` or `assistant`).
+- **model**: Claude model ID (e.g. `claude-sonnet-4-20250514`, `claude-haiku-4-5-20251001`).
+- **system**: Optional system prompt, sent as a top-level `system` field in the Claude API.
+- **maxTokens**: Required by Claude. Default is `1024`.
+- **files**: Optional array of file paths; processed via registered extractors or sent as base64.
 
 ### Ollama
 
