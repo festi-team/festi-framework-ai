@@ -44,7 +44,8 @@ class ClaudeClient implements IClaudeClient
         $this->_transport = $transport ?? new CurlTransport($config);
         $this->_anthropicVersion = $anthropicVersion;
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
-        $this->_messageContentBuilder = $messageContentBuilder ?? new ClaudeMessageContentBuilder($this->_extractorRegistry);
+        $this->_messageContentBuilder = $messageContentBuilder
+            ?? new ClaudeMessageContentBuilder($this->_extractorRegistry);
     }
 
     /**
@@ -96,7 +97,7 @@ class ClaudeClient implements IClaudeClient
             'max_tokens' => $request->getMaxTokens(),
         ];
 
-        if ($request->getSystem() !== null) {
+        if ($request->getSystem()) {
             $data['system'] = $request->getSystem();
         }
 
@@ -122,8 +123,8 @@ class ClaudeClient implements IClaudeClient
     private function _getDefaultHeaders(): array
     {
         return [
-            'x-api-key: ' . $this->_config->getApiKey(),
-            'anthropic-version: ' . $this->_anthropicVersion,
+            'x-api-key: '.$this->_config->getApiKey(),
+            'anthropic-version: '.$this->_anthropicVersion,
             'Content-Type: application/json',
         ];
     }

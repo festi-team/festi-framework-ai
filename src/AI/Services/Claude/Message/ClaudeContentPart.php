@@ -66,13 +66,16 @@ class ClaudeContentPart
      */
     public static function image(string $mediaType, string $base64): self
     {
-        return new self(static::TYPE_IMAGE, [
-            static::FIELD_SOURCE => [
-                static::FIELD_TYPE => 'base64',
-                'media_type'       => $mediaType,
-                'data'             => $base64,
-            ],
-        ]);
+        return new self(
+            static::TYPE_IMAGE,
+            [
+                static::FIELD_SOURCE => [
+                    static::FIELD_TYPE => 'base64',
+                    'media_type'       => $mediaType,
+                    'data'             => $base64,
+                ],
+            ]
+        );
     }
 
     /**
@@ -84,12 +87,15 @@ class ClaudeContentPart
      */
     public static function document(string $mediaType, string $base64): self
     {
-        return new self(static::TYPE_DOCUMENT, [
-            static::FIELD_SOURCE => [
-                static::FIELD_TYPE => 'base64',
-                'media_type'       => $mediaType,
-                'data'             => $base64,
-            ],
-        ]);
+        return new self(
+            static::TYPE_DOCUMENT,
+            [
+                static::FIELD_SOURCE => [
+                    static::FIELD_TYPE => 'base64',
+                    'media_type'       => $mediaType,
+                    'data'             => $base64,
+                ],
+            ]
+        );
     }
 }

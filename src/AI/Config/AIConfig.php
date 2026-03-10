@@ -13,13 +13,16 @@ class AIConfig implements IAIConfig
 
     private int $timeout;
 
+    private ?int $maxTokens;
+
 
     public function __construct(
         string $model,
         ?string $apiKey = null,
         ?string $orgId = null,
         ?string $endpoint = null,
-        int $timeout = 30 // Default timeout set to 30 seconds
+        int $timeout = 30,
+        ?int $maxTokens = null
     )
     {
         $this->model = $model;
@@ -27,6 +30,7 @@ class AIConfig implements IAIConfig
         $this->orgId = $orgId;
         $this->endpoint = $endpoint ?? "https://api.openai.com/v1/";
         $this->timeout = $timeout;
+        $this->maxTokens = $maxTokens;
     }
 
     public function getModel(): string
@@ -52,5 +56,10 @@ class AIConfig implements IAIConfig
     public function getTimeout(): int
     {
         return $this->timeout;
+    }
+
+    public function getMaxTokens(): ?int
+    {
+        return $this->maxTokens;
     }
 }

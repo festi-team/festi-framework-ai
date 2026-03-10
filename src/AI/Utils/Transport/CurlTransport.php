@@ -88,6 +88,16 @@ class CurlTransport implements IHttpTransport
             );
         }
 
-        return json_decode($response, true);
+        $decoded = json_decode($response, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new AIServiceException(
+                sprintf('Failed to decode JSON response: %s', json_last_error_msg()),
+                $url,
+                $httpCode
+            );
+        }
+
+        return $decoded;
     }
 }

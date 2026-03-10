@@ -60,7 +60,7 @@ class ClaudeMessageContentBuilder
             $part = $this->_getPreparedFileContent($filePath);
 
             if ($part->getType() === 'text') {
-                $textContent .= "\n\n" . $part->toArray()['text'];
+                $textContent .= "\n\n".$part->toArray()['text'];
             } else {
                 $nonTextParts[] = $part->toArray();
             }
@@ -98,21 +98,21 @@ class ClaudeMessageContentBuilder
             return ClaudeContentPart::image($mimeType, $base64);
         }
 
-        if ($extension === 'pdf') {
-            $base64 = base64_encode(file_get_contents($filePath));
-            return ClaudeContentPart::document($mimeType, $base64);
-        }
-
-        // For other document types, try text extraction
         $extractor = $this->_extractorRegistry->find($mimeType, $extension);
 
         if ($extractor !== null) {
-            $text = $extractor->getFileContent($filePath, $mimeType, $extension);
-            return ClaudeContentPart::text($text);
+            return ClaudeContentPart::text($extractor->getFileContent($filePath, $mimeType, $extension));
         }
 
-        // Fallback: read as plain text
-        $text = file_get_contents($filePath);
-        return ClaudeContentPart::text($text);
+        $content = file_get_contents($filePath);
+
+        if (!mb_check_encoding($content, 'UTF-8')) {
+            throw new AIServiceException(
+                sprintf('File "%s" appears to be binary and cannot be sent as text', basename($filePath)),
+                $filePath
+            );
+        }
+
+        return ClaudeContentPart::text($content);
     }
 }

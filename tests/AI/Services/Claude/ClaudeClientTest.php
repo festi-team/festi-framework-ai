@@ -3,6 +3,7 @@
 namespace AI\Services\Claude;
 
 use AI\Config\IAIConfig;
+use AI\Exceptions\AIServiceException;
 use AI\Response\AIResponse;
 use AI\Services\Claude\Message\ClaudeMessage;
 use AI\Services\Claude\Request\ClaudeMessageRequest;
@@ -154,5 +155,110 @@ class ClaudeClientTest extends TestCase
         $client->sendMessage($request);
 
         $this->assertContains('anthropic-version: 2023-06-01', $capturedHeaders);
+    }
+
+    public function testSendMessageThrowsOnMissingIdField(): void
+    {
+        $this->_mockTransport->method('send')
+            ->willReturn([
+                'content' => [['type' => 'text', 'text' => 'Ok']],
+                'usage'   => ['input_tokens' => 1, 'output_tokens' => 1],
+            ]);
+
+        $client = new ClaudeClient($this->_mockConfig, $this->_mockTransport);
+        $request = new ClaudeMessageRequest([new ClaudeMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
+
+        $this->expectException(AIServiceException::class);
+        $this->expectExceptionMessage('Response missing required "id" field');
+
+        $client->sendMessage($request);
+    }
+
+    public function testSendMessageThrowsOnMissingContentField(): void
+    {
+        $this->_mockTransport->method('send')
+            ->willReturn([
+                'id'    => 'msg_test',
+                'usage' => ['input_tokens' => 1, 'output_tokens' => 1],
+            ]);
+
+        $client = new ClaudeClient($this->_mockConfig, $this->_mockTransport);
+        $request = new ClaudeMessageRequest([new ClaudeMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
+
+        $this->expectException(AIServiceException::class);
+        $this->expectExceptionMessage('Response missing required "content" field');
+
+        $client->sendMessage($request);
+    }
+
+    public function testSendMessageThrowsOnInvalidContentType(): void
+    {
+        $this->_mockTransport->method('send')
+            ->willReturn([
+                'id'      => 'msg_test',
+                'content' => 'not an array',
+                'usage'   => ['input_tokens' => 1, 'output_tokens' => 1],
+            ]);
+
+        $client = new ClaudeClient($this->_mockConfig, $this->_mockTransport);
+        $request = new ClaudeMessageRequest([new ClaudeMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
+
+        $this->expectException(AIServiceException::class);
+        $this->expectExceptionMessage('"content" must be a array');
+
+        $client->sendMessage($request);
+    }
+
+    public function testSendMessageThrowsOnTransportError(): void
+    {
+        $this->_mockTransport->method('send')
+            ->willThrowException(new AIServiceException('cURL error during request: https://api.anthropic.com/v1/messages', 'messages', 0, 'Connection timed out'));
+
+        $client = new ClaudeClient($this->_mockConfig, $this->_mockTransport);
+        $request = new ClaudeMessageRequest([new ClaudeMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
+
+        $this->expectException(AIServiceException::class);
+        $this->expectExceptionMessage('cURL error');
+
+        $client->sendMessage($request);
+    }
+
+    public function testSendMessageHandlesEmptyContentBlocks(): void
+    {
+        $this->_mockTransport->method('send')
+            ->willReturn([
+                'id'      => 'msg_test',
+                'model'   => 'claude-sonnet-4-20250514',
+                'role'    => 'assistant',
+                'content' => [],
+                'usage'   => ['input_tokens' => 1, 'output_tokens' => 1],
+            ]);
+
+        $client = new ClaudeClient($this->_mockConfig, $this->_mockTransport);
+        $request = new ClaudeMessageRequest([new ClaudeMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
+
+        $response = $client->sendMessage($request);
+
+        $this->assertInstanceOf(AIResponse::class, $response);
+        $this->assertSame('', $response->getAnswers()[0]->getContent());
+    }
+
+    public function testSendMessageHandlesMissingUsage(): void
+    {
+        $this->_mockTransport->method('send')
+            ->willReturn([
+                'id'      => 'msg_test',
+                'model'   => 'claude-sonnet-4-20250514',
+                'role'    => 'assistant',
+                'content' => [['type' => 'text', 'text' => 'Ok']],
+            ]);
+
+        $client = new ClaudeClient($this->_mockConfig, $this->_mockTransport);
+        $request = new ClaudeMessageRequest([new ClaudeMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
+
+        $response = $client->sendMessage($request);
+
+        $this->assertInstanceOf(AIResponse::class, $response);
+        $this->assertNull($response->getUsage());
     }
 }

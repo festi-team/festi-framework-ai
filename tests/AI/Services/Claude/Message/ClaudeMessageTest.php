@@ -11,10 +11,12 @@ class ClaudeMessageTest extends TestCase
         $message = new ClaudeMessage('user', 'Hello, Claude!');
         $result = $message->toArray();
 
-        $this->assertSame([
+        $expected = [
             'role'    => 'user',
             'content' => 'Hello, Claude!',
-        ], $result);
+        ];
+
+        $this->assertSame($expected, $result);
     }
 
     public function testToArrayWithArrayContent(): void

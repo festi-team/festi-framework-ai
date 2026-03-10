@@ -10,4 +10,6 @@ interface IAIConfig
     public function getEndpoint(): string;
 
     public function getTimeout(): int;
+
+    public function getMaxTokens(): ?int;
 }

@@ -16,6 +16,12 @@ use AI\Services\Claude\Request\ClaudeMessageRequest;
  */
 class ClaudeService implements IAIConnection
 {
+    /**
+     * Default max tokens for Claude API responses.
+     * Claude requires max_tokens parameter. Adjust via IAIConfig::getMaxTokens() to override.
+     */
+    private const DEFAULT_MAX_TOKENS = 1024;
+
     private IAIConfig $_config;
     private IClaudeClient $_client;
     private bool $isConnected = false;
@@ -80,7 +86,7 @@ class ClaudeService implements IAIConnection
             $messages,
             $this->_config->getModel(),
             $system,
-            1024,
+            $this->_config->getMaxTokens() ?? self::DEFAULT_MAX_TOKENS,
             $prompt->getFiles()
         );
 
