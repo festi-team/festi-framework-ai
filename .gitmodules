@@ -1,0 +1,3 @@
+[submodule ".skill"]
+	path = .skill
+	url = git@gitlab.varteq.com:FestiCore/FestiAgentic/festi_agentskills.git
