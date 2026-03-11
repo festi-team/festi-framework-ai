@@ -9,6 +9,7 @@ use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Utils\File\FileInfo;
 use AI\Utils\File\FileVerifier;
+use Throwable;
 
 /**
  * Builds Claude message content with file attachments.
@@ -61,15 +62,18 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
     private function _createImagePart(string $filePath, string $mimeType): ContentPart
     {
         $base64 = base64_encode(file_get_contents($filePath));
-        
+
         return ContentPart::image($mimeType, $base64);
     }
 
     /**
+     * Extract text content using a registered extractor.
+     * Returns empty string when no extractor is found or extraction yields no content.
+     *
      * @param string $filePath
      * @param string $mimeType
      * @param string $extension
-     * @return string
+     * @return string Extracted text or empty string
      */
     private function _getExtractedText(string $filePath, string $mimeType, string $extension): string
     {
@@ -79,7 +83,11 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
             return '';
         }
 
-        return $extractor->getFileContent($filePath, $mimeType, $extension);
+        try {
+            return $extractor->getFileContent($filePath, $mimeType, $extension);
+        } catch (Throwable $exception) {
+            return '';
+        }
     }
 
     /**
