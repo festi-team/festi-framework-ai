@@ -61,12 +61,21 @@ Extensible extractor system registered in `DocumentTextExtractorRegistry`. Defau
 - **Brace style**: BSD/Allman (opening brace on new line)
 - **Indentation**: Spaces only (no tabs)
 - **Line length**: Max 120 characters
-- **Strict types**: `declare(strict_types=1)` in all files
 - **Full type declarations**: Parameter types, return types, nullable (`?string`), union types (`string|array`)
 - **One class per file**, matching filename
 
+## Validation
+
+After making changes, always run PHPCS and Phan to catch code style and type errors before committing:
+
+```bash
+./vendor/bin/phpcs --standard=./.phan/ruleset.xml -d memory_limit=1024M --extensions=php ./src/
+./vendor/bin/phan
+```
+
 ## CI Pipeline (GitLab)
 
-Two analysis jobs run on `php8` runners after `composer install`:
+Three jobs run on `php8` runners after `composer install`:
 1. `code_style_check` — PHPCS with `.phan/ruleset.xml`
 2. `static_code_analysis` — Phan
+3. `unit_tests` — PHPUnit
