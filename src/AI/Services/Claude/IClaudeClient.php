@@ -3,7 +3,7 @@
 namespace AI\Services\Claude;
 
 use AI\Response\AIResponse;
-use AI\Services\Claude\Request\ClaudeMessageRequest;
+use AI\Services\Claude\Request\ChatMessageRequest;
 
 /**
  * Interface for Claude API client.
@@ -32,8 +32,8 @@ interface IClaudeClient
     /**
      * Send a message to the Claude Messages API.
      *
-     * @param ClaudeMessageRequest $request
+     * @param ChatMessageRequest $request
      * @return AIResponse
      */
-    public function sendMessage(ClaudeMessageRequest $request): AIResponse;
+    public function sendMessage(ChatMessageRequest $request): AIResponse;
 }
