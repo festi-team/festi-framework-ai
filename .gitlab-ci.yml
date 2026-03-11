@@ -3,6 +3,7 @@ before_script:
 
 stages:
   - analysis
+  - test
 
 code_style_check:
   stage: analysis
@@ -15,4 +16,10 @@ static_code_analysis:
   tags: [ php8 ]
   script:
     - ./vendor/bin/phan
+
+unit_tests:
+  stage: test
+  tags: [ php8 ]
+  script:
+    - ./vendor/bin/phpunit -c tests/phpunit.xml
 
