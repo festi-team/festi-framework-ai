@@ -24,7 +24,7 @@ class ClaudeService implements IAIConnection
 
     private IAIConfig $_config;
     private IClaudeClient $_client;
-    private bool $isConnected = false;
+    private bool $_isConnected = false;
 
     public function __construct(IAIConfig $config, IClaudeClient $client)
     {
@@ -33,31 +33,26 @@ class ClaudeService implements IAIConnection
     }
 
     /**
-     * Validate configuration and mark as connected.
-     * Claude does not have a /models endpoint, so we validate config only.
+     * Connect to the Claude API by verifying available models.
      *
      * @return bool
      * @throws AIServiceException
      */
     public function connect(): bool
     {
-        if (empty($this->_config->getApiKey())) {
+        try {
+            $this->_client->getModels();
+            $this->_isConnected = true;
+        } catch (AIServiceException $e) {
             throw new AIServiceException(
-                'Claude API key is required. Please provide a valid API key.',
-                'N/A'
+                'Failed to connect to Claude. Please check your credentials and endpoint.',
+                $e->getEndpoint(),
+                $e->getHttpCode(),
+                $e->getApiError()
             );
         }
 
-        if (empty($this->_config->getModel())) {
-            throw new AIServiceException(
-                'Claude model is required. Please provide a model name.',
-                'N/A'
-            );
-        }
-
-        $this->isConnected = true;
-
-        return $this->isConnected;
+        return $this->_isConnected;
     }
 
     /**
@@ -69,7 +64,7 @@ class ClaudeService implements IAIConnection
      */
     public function ask(IPrompt $prompt): AIResponse
     {
-        if (!$this->isConnected) {
+        if (!$this->_isConnected) {
             throw new AIServiceException(
                 'Not connected to Claude. Please call connect() first.',
                 'N/A'
@@ -98,8 +93,8 @@ class ClaudeService implements IAIConnection
      */
     public function disconnect(): void
     {
-        if ($this->isConnected) {
-            $this->isConnected = false;
+        if ($this->_isConnected) {
+            $this->_isConnected = false;
         }
     }
 }

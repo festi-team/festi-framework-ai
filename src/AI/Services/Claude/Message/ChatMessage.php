@@ -19,7 +19,7 @@ class ChatMessage implements IChatMessage
     private string $_role;
 
     /** @var string|array */
-    private mixed $_content;
+    private string|array $_content;
 
     /**
      * @param string $role Message role ('user' or 'assistant')

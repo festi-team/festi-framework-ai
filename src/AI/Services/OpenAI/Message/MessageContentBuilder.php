@@ -4,6 +4,7 @@ namespace AI\Services\OpenAI\Message;
 
 use AI\Message\AbstractMessageContentBuilder;
 use AI\Message\IChatMessage;
+use AI\Message\IContentPart;
 use AI\Services\OpenAI\File\DocumentAttachmentProcessor;
 use AI\Services\OpenAI\File\IFileAttachmentProcessor;
 use AI\Services\OpenAI\File\ImageAttachmentProcessor;
@@ -39,7 +40,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
     /**
      * @inheritDoc
      */
-    protected function getPreparedFileContent(string $filePath): ContentPart
+    protected function getPreparedFileContent(string $filePath): IContentPart
     {
         $fileInfo = FileInfo::fromPath($filePath);
         $mimeType = $fileInfo->getMimeType();
@@ -55,7 +56,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
     /**
      * @inheritDoc
      */
-    protected function getTextFromFileContent($fileContent): string
+    protected function getTextFromFileContent(IContentPart $fileContent): string
     {
         return $fileContent->getText();
     }

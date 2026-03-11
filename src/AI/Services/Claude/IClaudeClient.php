@@ -30,6 +30,13 @@ interface IClaudeClient
     public function request(string $endpoint, array $headers, ?array $data = null, string $method = 'GET'): array;
 
     /**
+     * List available models from the Claude API.
+     *
+     * @return array
+     */
+    public function getModels(): array;
+
+    /**
      * Send a message to the Claude Messages API.
      *
      * @param ChatMessageRequest $request

@@ -5,6 +5,7 @@ namespace AI\Services\Claude\Message;
 use AI\Exceptions\AIServiceException;
 use AI\Message\AbstractMessageContentBuilder;
 use AI\Message\IChatMessage;
+use AI\Message\IContentPart;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Utils\File\FileInfo;
@@ -32,7 +33,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
     /**
      * @inheritDoc
      */
-    protected function getPreparedFileContent(string $filePath): ContentPart
+    protected function getPreparedFileContent(string $filePath): IContentPart
     {
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);
@@ -68,25 +69,30 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
 
     /**
      * Extract text content using a registered extractor.
-     * Returns empty string when no extractor is found or extraction yields no content.
+     * Returns null when no extractor is found or extraction fails.
      *
      * @param string $filePath
      * @param string $mimeType
      * @param string $extension
-     * @return string Extracted text or empty string
+     * @return string|null Extracted text or null
      */
-    private function _getExtractedText(string $filePath, string $mimeType, string $extension): string
+    private function _getExtractedText(string $filePath, string $mimeType, string $extension): ?string
     {
         $extractor = $this->_extractorRegistry->find($mimeType, $extension);
 
         if (!$extractor) {
-            return '';
+            return null;
         }
 
         try {
             return $extractor->getFileContent($filePath, $mimeType, $extension);
         } catch (Throwable $exception) {
-            return '';
+            error_log(sprintf(
+                'Claude extractor failed for "%s": %s',
+                $filePath,
+                $exception->getMessage()
+            ));
+            return null;
         }
     }
 
@@ -118,9 +124,9 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
     /**
      * @inheritDoc
      */
-    protected function getTextFromFileContent($fileContent): string
+    protected function getTextFromFileContent(IContentPart $fileContent): string
     {
-        return "\n\n".$fileContent->toArray()['text'];
+        return "\n\n".$fileContent->getText();
     }
 
     /**

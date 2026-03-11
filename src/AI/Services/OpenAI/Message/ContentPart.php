@@ -3,12 +3,13 @@
 namespace AI\Services\OpenAI\Message;
 
 use AI\Exceptions\AIServiceException;
+use AI\Message\IContentPart;
 
 /**
  * Value object for OpenAI message content parts.
  * Represents text, image_url, or file content parts in multimodal messages.
  */
-class ContentPart
+class ContentPart implements IContentPart
 {
     private const TYPE_TEXT       = 'text';
     private const TYPE_IMAGE_URL  = 'image_url';

@@ -2,11 +2,13 @@
 
 namespace AI\Services\Claude\Message;
 
+use AI\Message\IContentPart;
+
 /**
  * Value object for Claude message content parts.
  * Factory methods produce Claude's multimodal format (text, image, document).
  */
-class ContentPart
+class ContentPart implements IContentPart
 {
     private const TYPE_TEXT     = 'text';
     private const TYPE_IMAGE    = 'image';
@@ -34,6 +36,16 @@ class ContentPart
     public function getType(): string
     {
         return $this->_type;
+    }
+
+    /**
+     * Get text content (only valid for 'text' type parts).
+     *
+     * @return string
+     */
+    public function getText(): string
+    {
+        return $this->_data[static::FIELD_TEXT] ?? '';
     }
 
     /**

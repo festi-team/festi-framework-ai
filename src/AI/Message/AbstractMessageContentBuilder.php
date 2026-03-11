@@ -91,17 +91,17 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
      * Process a file and return a provider-specific content part.
      *
      * @param string $filePath
-     * @return mixed Provider-specific ContentPart
+     * @return IContentPart
      */
-    abstract protected function getPreparedFileContent(string $filePath);
+    abstract protected function getPreparedFileContent(string $filePath): IContentPart;
 
     /**
      * Extract text string from a text-type file content part.
      *
-     * @param mixed $fileContent Provider-specific ContentPart
+     * @param IContentPart $fileContent
      * @return string
      */
-    abstract protected function getTextFromFileContent($fileContent): string;
+    abstract protected function getTextFromFileContent(IContentPart $fileContent): string;
 
     /**
      * Create a text content part array for the provider.

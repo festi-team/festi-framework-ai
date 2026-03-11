@@ -5,6 +5,7 @@ namespace AI\Services\Claude;
 use AI\Config\IAIConfig;
 use AI\Response\AIResponse;
 use AI\Services\Claude\Message\ChatMessage;
+use AI\Message\IMessageContentBuilder;
 use AI\Services\Claude\Message\MessageContentBuilder;
 use AI\Services\Claude\Request\ChatMessageRequest;
 use AI\Services\Claude\Response\ClaudeChatResponse;
@@ -30,21 +31,21 @@ class ClaudeClient implements IClaudeClient
     private IHttpTransport              $_transport;
     private string                      $_anthropicVersion;
     private IDocumentExtractorRegistry  $_extractorRegistry;
-    private MessageContentBuilder $_messageContentBuilder;
+    private IMessageContentBuilder $_messageContentBuilder;
 
     /**
      * @param IAIConfig $config
      * @param IHttpTransport|null $transport
      * @param string $anthropicVersion API version header value
      * @param IDocumentExtractorRegistry|null $extractorRegistry
-     * @param MessageContentBuilder|null $messageContentBuilder
+     * @param IMessageContentBuilder|null $messageContentBuilder
      */
     public function __construct(
         IAIConfig $config,
         ?IHttpTransport $transport = null,
         string $anthropicVersion = self::DEFAULT_API_VERSION,
         ?IDocumentExtractorRegistry $extractorRegistry = null,
-        ?MessageContentBuilder $messageContentBuilder = null
+        ?IMessageContentBuilder $messageContentBuilder = null
     )
     {
         $this->_config = $config;
@@ -92,6 +93,18 @@ class ClaudeClient implements IClaudeClient
     public function request(string $endpoint, array $headers, ?array $data = null, string $method = 'GET'): array
     {
         return $this->_transport->send($endpoint, $headers, $data, $method);
+    }
+
+    /**
+     * List available models from the Claude API.
+     *
+     * @return array
+     */
+    public function getModels(): array
+    {
+        $headers = $this->_getDefaultHeaders();
+
+        return $this->request('models', $headers);
     }
 
     /**

@@ -9,7 +9,7 @@ use AI\Response\AIAnswer;
 use AI\Response\AIResponse;
 use AI\Response\Usage;
 use AI\Services\Claude\IClaudeClient;
-use AI\Services\Claude\Request\ClaudeMessageRequest;
+use AI\Services\Claude\Request\ChatMessageRequest;
 use PHPUnit\Framework\TestCase;
 
 class ClaudeServiceTest extends TestCase
@@ -33,29 +33,22 @@ class ClaudeServiceTest extends TestCase
         $this->assertTrue($service->connect());
     }
 
-    public function testConnectThrowsWhenApiKeyMissing(): void
+    public function testConnectThrowsWhenGetModelsFails(): void
     {
-        $config = $this->createMock(IAIConfig::class);
-        $config->method('getApiKey')->willReturn(null);
-        $config->method('getModel')->willReturn('claude-sonnet-4-20250514');
+        $mockClient = $this->createMock(IClaudeClient::class);
+        $mockClient->method('getModels')
+            ->willThrowException(new AIServiceException(
+                'Unauthorized',
+                'models',
+                401,
+                'Invalid API key'
+            ));
 
-        $service = new ClaudeService($config, $this->_mockClient);
+        $service = new ClaudeService($this->_mockConfig, $mockClient);
 
         $this->expectException(AIServiceException::class);
-        $this->expectExceptionMessage('Claude API key is required');
+        $this->expectExceptionMessage('Failed to connect to Claude');
 
-        $service->connect();
-    }
-
-    public function testConnectThrowsWhenApiKeyEmpty(): void
-    {
-        $config = $this->createMock(IAIConfig::class);
-        $config->method('getApiKey')->willReturn('');
-        $config->method('getModel')->willReturn('claude-sonnet-4-20250514');
-
-        $service = new ClaudeService($config, $this->_mockClient);
-
-        $this->expectException(AIServiceException::class);
         $service->connect();
     }
 
@@ -84,7 +77,7 @@ class ClaudeServiceTest extends TestCase
         );
 
         $this->_mockClient->method('sendMessage')
-            ->willReturnCallback(function (ClaudeMessageRequest $request) use (&$capturedRequest, $expectedResponse) {
+            ->willReturnCallback(function (ChatMessageRequest $request) use (&$capturedRequest, $expectedResponse) {
                 $capturedRequest = $request;
                 return $expectedResponse;
             });
