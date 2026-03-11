@@ -87,11 +87,13 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
         try {
             return $extractor->getFileContent($filePath, $mimeType, $extension);
         } catch (Throwable $exception) {
-            error_log(sprintf(
-                'Claude extractor failed for "%s": %s',
-                $filePath,
-                $exception->getMessage()
-            ));
+            error_log(
+                sprintf(
+                    'Claude extractor failed for "%s": %s',
+                    $filePath,
+                    $exception->getMessage()
+                )
+            );
             return null;
         }
     }
