@@ -3,6 +3,8 @@
 namespace AI\Services\Claude\Message;
 
 use AI\Exceptions\AIServiceException;
+use AI\Message\AbstractMessageContentBuilder;
+use AI\Message\IChatMessage;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Utils\File\FileInfo;
@@ -12,7 +14,7 @@ use AI\Utils\File\FileVerifier;
  * Builds Claude message content with file attachments.
  * Routes files to appropriate content parts (image, document, or text extraction).
  */
-class MessageContentBuilder
+class MessageContentBuilder extends AbstractMessageContentBuilder
 {
     private IDocumentExtractorRegistry $_extractorRegistry;
 
@@ -25,93 +27,9 @@ class MessageContentBuilder
     }
 
     /**
-     * Build message content with files.
-     * Processes files and adds them to message content as Claude content parts.
-     *
-     * @param ChatMessage[] $messages
-     * @param array $files
-     * @return ChatMessage[]
+     * @inheritDoc
      */
-    public function getPreparedWithFiles(array $messages, array $files): array
-    {
-        if (empty($files)) {
-            return $messages;
-        }
-
-        $lastUserIndex = $this->_findLastUserMessageIndex($messages);
-
-        if ($lastUserIndex === null) {
-            return $messages;
-        }
-
-        $messages[$lastUserIndex] = $this->_getPreparedWithContentParts(
-            $messages[$lastUserIndex],
-            $files
-        );
-
-        return $messages;
-    }
-
-    /**
-     * Find the index of the last message with role 'user'.
-     *
-     * @param ChatMessage[] $messages
-     * @return int|null
-     */
-    private function _findLastUserMessageIndex(array $messages): ?int
-    {
-        $lastIndex = null;
-
-        foreach ($messages as $index => $message) {
-            if ($message->getRole() === 'user') {
-                $lastIndex = $index;
-            }
-        }
-
-        return $lastIndex;
-    }
-
-    /**
-     * Assemble content parts for a single message with file attachments.
-     *
-     * @param ChatMessage $message
-     * @param array $files
-     * @return ChatMessage
-     */
-    private function _getPreparedWithContentParts(ChatMessage $message, array $files): ChatMessage
-    {
-        $textContent = is_string($message->getContent()) ? $message->getContent() : '';
-        $nonTextParts = [];
-
-        foreach ($files as $filePath) {
-            $part = $this->_getPreparedFileContent($filePath);
-
-            if ($part->getType() === 'text') {
-                $textContent .= "\n\n".$part->toArray()['text'];
-            } else {
-                $nonTextParts[] = $part->toArray();
-            }
-        }
-
-        $contentParts = [];
-
-        if (!empty($textContent)) {
-            $contentParts[] = ContentPart::text($textContent)->toArray();
-        }
-
-        $contentParts = array_merge($contentParts, $nonTextParts);
-
-        return new ChatMessage($message->getRole(), $contentParts);
-    }
-
-    /**
-     * Process a file and route it to the appropriate content part type.
-     *
-     * @param string $filePath
-     * @return ContentPart
-     * @throws AIServiceException
-     */
-    private function _getPreparedFileContent(string $filePath): ContentPart
+    protected function getPreparedFileContent(string $filePath): ContentPart
     {
         FileVerifier::verifyExists($filePath);
         FileVerifier::verifyReadable($filePath);
@@ -146,5 +64,29 @@ class MessageContentBuilder
         }
 
         return ContentPart::text($content);
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function getTextFromFileContent($fileContent): string
+    {
+        return "\n\n".$fileContent->toArray()['text'];
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function createTextContentPart(string $text): array
+    {
+        return ContentPart::text($text)->toArray();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    protected function createMessage(string $role, array $contentParts): IChatMessage
+    {
+        return new ChatMessage($role, $contentParts);
     }
 }

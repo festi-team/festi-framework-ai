@@ -9,6 +9,7 @@ use AI\Services\Claude\Message\MessageContentBuilder;
 use AI\Services\Claude\Request\ChatMessageRequest;
 use AI\Services\Claude\Response\ClaudeChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Utils\Transport\CurlTransport;
 use AI\Utils\Transport\IHttpTransport;
@@ -52,6 +53,20 @@ class ClaudeClient implements IClaudeClient
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_messageContentBuilder = $messageContentBuilder
             ?? new MessageContentBuilder($this->_extractorRegistry);
+    }
+
+    /**
+     * Register a document extractor.
+     * Convenience method that delegates to the extractor registry.
+     *
+     * @param IDocumentExtractor $extractor
+     * @return self
+     */
+    public function registerDocumentExtractor(IDocumentExtractor $extractor): self
+    {
+        $this->_extractorRegistry->register($extractor);
+
+        return $this;
     }
 
     /**

@@ -10,7 +10,7 @@ use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Message\ChatMessage;
-use AI\Services\OpenAI\Message\IMessageContentBuilder;
+use AI\Message\IMessageContentBuilder;
 use AI\Services\OpenAI\Message\MessageContentBuilder;
 use AI\Utils\Transport\IHttpTransport;
 use AI\Utils\Transport\CurlTransport;
