@@ -16,6 +16,8 @@ use AI\Utils\File\FileVerifier;
  */
 class MessageContentBuilder extends AbstractMessageContentBuilder
 {
+    private const MIME_TYPE_PDF = 'application/pdf';
+
     private IDocumentExtractorRegistry $_extractorRegistry;
 
     /**
@@ -39,19 +41,58 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
         $extension = $fileInfo->getExtension();
 
         if (FileInfo::isImage($mimeType, $extension)) {
-            $base64 = base64_encode(file_get_contents($filePath));
-            return ContentPart::image($mimeType, $base64);
+            return $this->_createImagePart($filePath, $mimeType);
         }
 
-        if ($mimeType === 'application/pdf') {
-            $base64 = base64_encode(file_get_contents($filePath));
-            return ContentPart::document($mimeType, $base64);
+        $extractedText = $this->_getExtractedText($filePath, $mimeType, $extension);
+
+        if (!empty($extractedText)) {
+            return ContentPart::text($extractedText);
         }
 
+        return $this->_createFallbackPart($filePath, $mimeType);
+    }
+
+    /**
+     * @param string $filePath
+     * @param string $mimeType
+     * @return ContentPart
+     */
+    private function _createImagePart(string $filePath, string $mimeType): ContentPart
+    {
+        $base64 = base64_encode(file_get_contents($filePath));
+        
+        return ContentPart::image($mimeType, $base64);
+    }
+
+    /**
+     * @param string $filePath
+     * @param string $mimeType
+     * @param string $extension
+     * @return string
+     */
+    private function _getExtractedText(string $filePath, string $mimeType, string $extension): string
+    {
         $extractor = $this->_extractorRegistry->find($mimeType, $extension);
 
-        if ($extractor) {
-            return ContentPart::text($extractor->getFileContent($filePath, $mimeType, $extension));
+        if (!$extractor) {
+            return '';
+        }
+
+        return $extractor->getFileContent($filePath, $mimeType, $extension);
+    }
+
+    /**
+     * @param string $filePath
+     * @param string $mimeType
+     * @return ContentPart
+     * @throws AIServiceException
+     */
+    private function _createFallbackPart(string $filePath, string $mimeType): ContentPart
+    {
+        if ($mimeType === static::MIME_TYPE_PDF) {
+            $base64 = base64_encode(file_get_contents($filePath));
+            return ContentPart::document($mimeType, $base64);
         }
 
         $content = file_get_contents($filePath);
