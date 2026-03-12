@@ -126,8 +126,7 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
         $nonTextParts = [];
 
         foreach ($content as $part) {
-            if (is_array($part)
-                && ($part[static::FIELD_TYPE] ?? '') === static::CONTENT_TYPE_TEXT) {
+            if ($this->_isTextContentPart($part)) {
                 $textContent .= $part[static::FIELD_TEXT] ?? '';
             } else {
                 $nonTextParts[] = $part;
@@ -135,6 +134,18 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
         }
 
         return [$textContent, $nonTextParts];
+    }
+
+    /**
+     * Check if a content part is a text-type array entry.
+     *
+     * @param mixed $part
+     * @return bool
+     */
+    private function _isTextContentPart(mixed $part): bool
+    {
+        return is_array($part)
+            && ($part[static::FIELD_TYPE] ?? '') === static::CONTENT_TYPE_TEXT;
     }
 
     /**

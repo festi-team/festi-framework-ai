@@ -10,15 +10,15 @@ use AI\Message\IContentPart;
  */
 class ContentPart implements IContentPart
 {
-    private const TYPE_TEXT       = 'text';
-    private const TYPE_IMAGE      = 'image';
-    private const TYPE_DOCUMENT   = 'document';
-    private const FIELD_TYPE      = 'type';
-    private const FIELD_TEXT      = 'text';
-    private const FIELD_SOURCE    = 'source';
-    private const SOURCE_BASE64   = 'base64';
+    private const TYPE_TEXT        = 'text';
+    private const TYPE_IMAGE       = 'image';
+    private const TYPE_DOCUMENT    = 'document';
+    private const FIELD_TYPE       = 'type';
+    private const FIELD_TEXT       = 'text';
+    private const FIELD_SOURCE     = 'source';
+    private const SOURCE_BASE64    = 'base64';
     private const FIELD_MEDIA_TYPE = 'media_type';
-    private const FIELD_DATA      = 'data';
+    private const FIELD_DATA       = 'data';
 
     private string $_type;
     private array $_data;

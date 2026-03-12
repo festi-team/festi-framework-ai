@@ -22,16 +22,22 @@ use AI\Utils\Transport\IHttpTransport;
  */
 class ClaudeClient implements IClaudeClient
 {
-    private const DEFAULT_API_VERSION = '2023-06-01';
-    private const FIELD_MODEL         = 'model';
-    private const FIELD_MESSAGES      = 'messages';
-    private const FIELD_MAX_TOKENS    = 'max_tokens';
-    private const FIELD_SYSTEM        = 'system';
+    private const DEFAULT_API_VERSION   = '2023-06-01';
+    private const FIELD_MODEL           = 'model';
+    private const FIELD_MESSAGES        = 'messages';
+    private const FIELD_MAX_TOKENS      = 'max_tokens';
+    private const FIELD_SYSTEM          = 'system';
+    private const ENDPOINT_MODELS       = 'models';
+    private const ENDPOINT_MESSAGES     = 'messages';
+    private const METHOD_POST           = 'POST';
+    private const HEADER_CONTENT_TYPE   = 'Content-Type: application/json';
+    private const HEADER_API_KEY_PREFIX = 'x-api-key: ';
+    private const HEADER_VERSION_PREFIX = 'anthropic-version: ';
 
-    private IAIConfig                   $_config;
-    private IHttpTransport              $_transport;
-    private string                      $_anthropicVersion;
-    private IDocumentExtractorRegistry  $_extractorRegistry;
+    private IAIConfig $_config;
+    private IHttpTransport $_transport;
+    private string $_anthropicVersion;
+    private IDocumentExtractorRegistry $_extractorRegistry;
     private IMessageContentBuilder $_messageContentBuilder;
 
     /**
@@ -105,7 +111,7 @@ class ClaudeClient implements IClaudeClient
     {
         $headers = $this->_getDefaultHeaders();
 
-        return $this->request('models', $headers);
+        return $this->request(static::ENDPOINT_MODELS, $headers);
     }
 
     /**
@@ -137,7 +143,7 @@ class ClaudeClient implements IClaudeClient
         }
 
         $headers = $this->_getDefaultHeaders();
-        $response = $this->request('messages', $headers, $data, 'POST');
+        $response = $this->request(static::ENDPOINT_MESSAGES, $headers, $data, static::METHOD_POST);
 
         $claudeResponse = ClaudeChatResponse::fromArray($response);
 
@@ -167,9 +173,9 @@ class ClaudeClient implements IClaudeClient
         }
 
         return [
-            'x-api-key: '.$apiKey,
-            'anthropic-version: '.$this->_anthropicVersion,
-            'Content-Type: application/json',
+            static::HEADER_API_KEY_PREFIX.$apiKey,
+            static::HEADER_VERSION_PREFIX.$this->_anthropicVersion,
+            static::HEADER_CONTENT_TYPE,
         ];
     }
 }

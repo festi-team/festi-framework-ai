@@ -89,7 +89,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
         try {
             return $extractor->getFileContent($filePath, $mimeType, $extension);
         } catch (Throwable $exception) {
-            if ($mimeType !== static::MIME_TYPE_PDF) {
+            if (!$this->_isSupportedDocumentType($mimeType)) {
                 throw new AIServiceException(
                     sprintf('Failed to extract content from "%s": %s', basename($filePath), $exception->getMessage()),
                     $filePath,
@@ -109,7 +109,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
      */
     private function _createFallbackPart(string $filePath, string $mimeType): ContentPart
     {
-        if ($mimeType === static::MIME_TYPE_PDF) {
+        if ($this->_isSupportedDocumentType($mimeType)) {
             $base64 = base64_encode(file_get_contents($filePath));
             return ContentPart::document($mimeType, $base64);
         }
@@ -124,6 +124,15 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
         }
 
         return ContentPart::text($content);
+    }
+
+    /**
+     * @param string $mimeType
+     * @return bool
+     */
+    private function _isSupportedDocumentType(string $mimeType): bool
+    {
+        return $mimeType === static::MIME_TYPE_PDF;
     }
 
     /**

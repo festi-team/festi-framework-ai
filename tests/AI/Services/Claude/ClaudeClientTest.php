@@ -204,7 +204,7 @@ class ClaudeClientTest extends TestCase
         $request = new ChatMessageRequest([new ChatMessage('user', 'Hi')], 'claude-sonnet-4-20250514');
 
         $this->expectException(AIServiceException::class);
-        $this->expectExceptionMessage('"content" must be a array');
+        $this->expectExceptionMessage('Response missing required "content" field');
 
         $client->sendMessage($request);
     }

@@ -10,6 +10,9 @@ use AI\Exceptions\AIServiceException;
  */
 class CurlTransport implements IHttpTransport
 {
+    private const HTTP_STATUS_OK       = 200;
+    private const HTTP_STATUS_REDIRECT = 300;
+
     private IAIConfig $_config;
 
     /**
@@ -77,7 +80,7 @@ class CurlTransport implements IHttpTransport
 
         curl_close($ch);
 
-        if ($httpCode < 200 || $httpCode >= 300 || !$response) {
+        if ($httpCode < static::HTTP_STATUS_OK || $httpCode >= static::HTTP_STATUS_REDIRECT || !$response) {
             $decodedResponse = json_decode($response, true);
             $responseMessage = $decodedResponse['error']['message'] ?? 'Unknown error';
             throw new AIServiceException(

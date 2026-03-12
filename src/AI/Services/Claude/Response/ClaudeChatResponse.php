@@ -27,10 +27,10 @@ class ClaudeChatResponse
     private const FIELD_OUTPUT_TOKENS = 'output_tokens';
     private const ENDPOINT_NA         = 'N/A';
 
-    private string   $_id;
-    private string   $_model;
-    private array    $_answers;
-    private ?Usage   $_usage;
+    private string $_id;
+    private string $_model;
+    private array $_answers;
+    private ?Usage $_usage;
     private ?Metadata $_metadata;
 
     /**
@@ -104,8 +104,19 @@ class ClaudeChatResponse
      */
     public static function fromArray(array $data): self
     {
-        static::_verifyRequiredField($data, static::FIELD_ID);
-        static::_verifyRequiredField($data, static::FIELD_CONTENT, 'array');
+        if (!isset($data[static::FIELD_ID]) || !is_string($data[static::FIELD_ID])) {
+            throw new AIServiceException(
+                'Response missing required "'.static::FIELD_ID.'" field',
+                static::ENDPOINT_NA
+            );
+        }
+
+        if (!isset($data[static::FIELD_CONTENT]) || !is_array($data[static::FIELD_CONTENT])) {
+            throw new AIServiceException(
+                'Response missing required "'.static::FIELD_CONTENT.'" field',
+                static::ENDPOINT_NA
+            );
+        }
 
         $model = $data[static::FIELD_MODEL] ?? '';
         $role = $data[static::FIELD_ROLE] ?? ChatMessage::ROLE_ASSISTANT;
@@ -120,34 +131,6 @@ class ClaudeChatResponse
         $usage = static::_parseUsage($data[static::FIELD_USAGE] ?? null);
 
         return new self($data[static::FIELD_ID], $model, $answers, $usage, null);
-    }
-
-    /**
-     * @param array $data
-     * @param string $field
-     * @param string $type
-     * @throws AIServiceException
-     */
-    private static function _verifyRequiredField(array $data, string $field, string $type = 'string'): void
-    {
-        if (!isset($data[$field])) {
-            throw new AIServiceException(
-                'Response missing required "'.$field.'" field',
-                static::ENDPOINT_NA
-            );
-        }
-
-        $typeChecks = [
-            'string' => 'is_string',
-            'array'  => 'is_array',
-        ];
-
-        if (isset($typeChecks[$type]) && !$typeChecks[$type]($data[$field])) {
-            throw new AIServiceException(
-                '"'.$field.'" must be a '.$type,
-                static::ENDPOINT_NA
-            );
-        }
     }
 
     /**
