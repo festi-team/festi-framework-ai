@@ -16,11 +16,7 @@ use AI\Services\Claude\Request\ChatMessageRequest;
  */
 class ClaudeService implements IAIConnection
 {
-    /**
-     * Default max tokens for Claude API responses.
-     * Claude requires max_tokens parameter. Adjust via IAIConfig::getMaxTokens() to override.
-     */
-    private const DEFAULT_MAX_TOKENS = 1024;
+    public const DEFAULT_MAX_TOKENS = 1024;
 
     private IAIConfig $_config;
     private IClaudeClient $_client;
@@ -67,12 +63,12 @@ class ClaudeService implements IAIConnection
         if (!$this->_isConnected) {
             throw new AIServiceException(
                 'Not connected to Claude. Please call connect() first.',
-                'N/A'
+                $this->_config->getEndpoint()
             );
         }
 
         $messages = [
-            new ChatMessage('user', (string) $prompt),
+            new ChatMessage(ChatMessage::ROLE_USER, (string) $prompt),
         ];
 
         $system = $prompt->getRole();
@@ -81,7 +77,7 @@ class ClaudeService implements IAIConnection
             $messages,
             $this->_config->getModel(),
             $system,
-            $this->_config->getMaxTokens() ?? self::DEFAULT_MAX_TOKENS,
+            $this->_config->getMaxTokens() ?? static::DEFAULT_MAX_TOKENS,
             $prompt->getFiles()
         );
 

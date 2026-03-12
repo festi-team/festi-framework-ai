@@ -11,6 +11,8 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
 {
     protected const ROLE_USER = 'user';
     protected const CONTENT_TYPE_TEXT = 'text';
+    protected const FIELD_TYPE = 'type';
+    protected const FIELD_TEXT = 'text';
 
     /**
      * @inheritDoc
@@ -63,26 +65,12 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
      */
     protected function getPreparedWithContentParts(IChatMessage $message, array $files): IChatMessage
     {
-        $textContent = is_string($message->getContent()) ? $message->getContent() : '';
-        $nonTextParts = [];
+        [$textContent, $existingNonTextParts] = $this->_splitContent($message);
+        [$fileTextContent, $fileNonTextParts] = $this->_processFiles($files);
 
-        foreach ($files as $filePath) {
-            $fileContent = $this->getPreparedFileContent($filePath);
+        $textContent .= $fileTextContent;
 
-            if ($fileContent->getType() === static::CONTENT_TYPE_TEXT) {
-                $textContent .= $this->getTextFromFileContent($fileContent);
-            } else {
-                $nonTextParts[] = $fileContent->toArray();
-            }
-        }
-
-        $contentParts = [];
-
-        if (!empty($textContent)) {
-            $contentParts[] = $this->createTextContentPart($textContent);
-        }
-
-        $contentParts = array_merge($contentParts, $nonTextParts);
+        $contentParts = $this->_buildContentParts($textContent, $existingNonTextParts, $fileNonTextParts);
 
         return $this->createMessage($message->getRole(), $contentParts);
     }
@@ -119,4 +107,76 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
      * @return IChatMessage
      */
     abstract protected function createMessage(string $role, array $contentParts): IChatMessage;
+    
+     /**
+     * Split message content into text and non-text parts.
+     *
+     * @param IChatMessage $message
+     * @return array{string, array}
+     */
+    private function _splitContent(IChatMessage $message): array
+    {
+        $content = $message->getContent();
+
+        if (is_string($content)) {
+            return [$content, []];
+        }
+
+        $textContent = '';
+        $nonTextParts = [];
+
+        foreach ($content as $part) {
+            if (is_array($part)
+                && ($part[static::FIELD_TYPE] ?? '') === static::CONTENT_TYPE_TEXT) {
+                $textContent .= $part[static::FIELD_TEXT] ?? '';
+            } else {
+                $nonTextParts[] = $part;
+            }
+        }
+
+        return [$textContent, $nonTextParts];
+    }
+
+    /**
+     * Process file attachments into text and non-text parts.
+     *
+     * @param array $files
+     * @return array{string, array}
+     */
+    private function _processFiles(array $files): array
+    {
+        $textContent = '';
+        $nonTextParts = [];
+
+        foreach ($files as $filePath) {
+            $fileContent = $this->getPreparedFileContent($filePath);
+
+            if ($fileContent->getType() === static::CONTENT_TYPE_TEXT) {
+                $textContent .= $this->getTextFromFileContent($fileContent);
+            } else {
+                $nonTextParts[] = $fileContent->toArray();
+            }
+        }
+
+        return [$textContent, $nonTextParts];
+    }
+
+    /**
+     * Assemble final content parts array from text and non-text components.
+     *
+     * @param string $textContent
+     * @param array $existingNonTextParts
+     * @param array $fileNonTextParts
+     * @return array
+     */
+    private function _buildContentParts(string $textContent, array $existingNonTextParts, array $fileNonTextParts): array
+    {
+        $contentParts = [];
+
+        if (!empty($textContent)) {
+            $contentParts[] = $this->createTextContentPart($textContent);
+        }
+
+        return array_merge($contentParts, $existingNonTextParts, $fileNonTextParts);
+    }
 }

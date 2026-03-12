@@ -11,10 +11,13 @@ use AI\Message\IChatMessage;
  */
 class ChatMessage implements IChatMessage
 {
+    public const ROLE_USER      = 'user';
+    public const ROLE_ASSISTANT = 'assistant';
+
     private const FIELD_ROLE    = 'role';
     private const FIELD_CONTENT = 'content';
 
-    private const ALLOWED_ROLES = ['user', 'assistant'];
+    private const ALLOWED_ROLES = [self::ROLE_USER, self::ROLE_ASSISTANT];
 
     private string $_role;
 

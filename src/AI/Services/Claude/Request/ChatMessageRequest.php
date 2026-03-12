@@ -3,6 +3,7 @@
 namespace AI\Services\Claude\Request;
 
 use AI\Services\Claude\Message\ChatMessage;
+use AI\Services\ClaudeService;
 
 /**
  * Request DTO for Claude Messages API.
@@ -10,8 +11,6 @@ use AI\Services\Claude\Message\ChatMessage;
  */
 class ChatMessageRequest
 {
-    private const DEFAULT_MAX_TOKENS = 1024;
-
     /** @var ChatMessage[] */
     private array $_messages;
     private string $_model;
@@ -23,14 +22,14 @@ class ChatMessageRequest
      * @param ChatMessage[] $messages
      * @param string $model
      * @param string|null $system System prompt (sent as top-level field in Claude API)
-     * @param int $maxTokens Claude requires max_tokens (default 1024)
+     * @param int $maxTokens Claude requires max_tokens
      * @param array $files File paths for attachments
      */
     public function __construct(
         array $messages,
         string $model,
         ?string $system = null,
-        int $maxTokens = self::DEFAULT_MAX_TOKENS,
+        int $maxTokens = ClaudeService::DEFAULT_MAX_TOKENS,
         array $files = []
     )
     {

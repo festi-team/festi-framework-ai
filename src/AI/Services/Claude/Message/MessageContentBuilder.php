@@ -69,12 +69,14 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
 
     /**
      * Extract text content using a registered extractor.
-     * Returns null when no extractor is found or extraction fails.
+     * For PDFs, returns null on failure so the fallback sends raw document.
+     * For other types, re-throws the exception.
      *
      * @param string $filePath
      * @param string $mimeType
      * @param string $extension
      * @return string|null Extracted text or null
+     * @throws AIServiceException
      */
     private function _getExtractedText(string $filePath, string $mimeType, string $extension): ?string
     {
@@ -87,13 +89,13 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
         try {
             return $extractor->getFileContent($filePath, $mimeType, $extension);
         } catch (Throwable $exception) {
-            error_log(
-                sprintf(
-                    'Claude extractor failed for "%s": %s',
-                    $filePath,
-                    $exception->getMessage()
-                )
-            );
+            if ($mimeType !== static::MIME_TYPE_PDF) {
+                throw new AIServiceException(
+                    sprintf('Failed to extract content from "%s": %s', basename($filePath), $exception->getMessage()),
+                    $filePath
+                );
+            }
+
             return null;
         }
     }

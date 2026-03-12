@@ -3,8 +3,9 @@
 namespace AI\Services\Claude;
 
 use AI\Config\IAIConfig;
+use AI\Exceptions\AIServiceException;
 use AI\Response\AIResponse;
-use AI\Services\Claude\Message\ChatMessage;
+use AI\Message\IChatMessage;
 use AI\Message\IMessageContentBuilder;
 use AI\Services\Claude\Message\MessageContentBuilder;
 use AI\Services\Claude\Request\ChatMessageRequest;
@@ -121,7 +122,7 @@ class ClaudeClient implements IClaudeClient
         );
 
         $messagesPayload = array_map(
-            fn(ChatMessage $message) => $message->toArray(),
+            fn(IChatMessage $message) => $message->toArray(),
             $enhancedMessages
         );
 
@@ -156,8 +157,17 @@ class ClaudeClient implements IClaudeClient
      */
     private function _getDefaultHeaders(): array
     {
+        $apiKey = $this->_config->getApiKey();
+
+        if (empty($apiKey)) {
+            throw new AIServiceException(
+                'API key is required for Claude',
+                $this->_transport->buildUrl('')
+            );
+        }
+
         return [
-            'x-api-key: '.$this->_config->getApiKey(),
+            'x-api-key: '.$apiKey,
             'anthropic-version: '.$this->_anthropicVersion,
             'Content-Type: application/json',
         ];

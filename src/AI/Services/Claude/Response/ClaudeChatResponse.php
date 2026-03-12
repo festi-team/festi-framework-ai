@@ -21,6 +21,7 @@ class ClaudeChatResponse
     private const FIELD_USAGE         = 'usage';
     private const FIELD_TYPE          = 'type';
     private const FIELD_TEXT          = 'text';
+    private const TYPE_TEXT           = 'text';
     private const FIELD_INPUT_TOKENS  = 'input_tokens';
     private const FIELD_OUTPUT_TOKENS = 'output_tokens';
     private const ENDPOINT_NA         = 'N/A';
@@ -161,7 +162,7 @@ class ClaudeChatResponse
         foreach ($contentBlocks as $block) {
             if (is_array($block)
                 && isset($block[static::FIELD_TYPE])
-                && $block[static::FIELD_TYPE] === static::FIELD_TEXT
+                && $block[static::FIELD_TYPE] === static::TYPE_TEXT
                 && isset($block[static::FIELD_TEXT])) {
                 $result .= $block[static::FIELD_TEXT];
             }

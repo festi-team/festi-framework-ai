@@ -77,7 +77,7 @@ class CurlTransport implements IHttpTransport
 
         curl_close($ch);
 
-        if ($httpCode !== 200 || !$response) {
+        if ($httpCode < 200 || $httpCode >= 300 || !$response) {
             $decodedResponse = json_decode($response, true);
             $responseMessage = $decodedResponse['error']['message'] ?? 'Unknown error';
             throw new AIServiceException(
