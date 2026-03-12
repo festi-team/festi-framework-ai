@@ -169,7 +169,11 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
      * @param array $fileNonTextParts
      * @return array
      */
-    private function _buildContentParts(string $textContent, array $existingNonTextParts, array $fileNonTextParts): array
+    private function _buildContentParts(
+        string $textContent, 
+        array $existingNonTextParts,
+        array $fileNonTextParts
+    ): array
     {
         $contentParts = [];
 

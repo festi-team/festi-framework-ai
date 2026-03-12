@@ -92,7 +92,8 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
             if ($mimeType !== static::MIME_TYPE_PDF) {
                 throw new AIServiceException(
                     sprintf('Failed to extract content from "%s": %s', basename($filePath), $exception->getMessage()),
-                    $filePath
+                    $filePath,
+                    previous: $exception
                 );
             }
 
