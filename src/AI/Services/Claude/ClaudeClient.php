@@ -22,6 +22,7 @@ use AI\Utils\Transport\IHttpTransport;
  */
 class ClaudeClient implements IClaudeClient
 {
+    public const DEFAULT_ENDPOINT       = 'https://api.anthropic.com/v1/';
     private const DEFAULT_API_VERSION   = '2023-06-01';
     private const FIELD_MODEL           = 'model';
     private const FIELD_MESSAGES        = 'messages';
@@ -29,7 +30,6 @@ class ClaudeClient implements IClaudeClient
     private const FIELD_SYSTEM          = 'system';
     private const ENDPOINT_MODELS       = 'models';
     private const ENDPOINT_MESSAGES     = 'messages';
-    private const METHOD_POST           = 'POST';
     private const HEADER_CONTENT_TYPE   = 'Content-Type: application/json';
     private const HEADER_API_KEY_PREFIX = 'x-api-key: ';
     private const HEADER_VERSION_PREFIX = 'anthropic-version: ';
@@ -56,7 +56,7 @@ class ClaudeClient implements IClaudeClient
     )
     {
         $this->_config = $config;
-        $this->_transport = $transport ?? new CurlTransport($config);
+        $this->_transport = $transport ?? new CurlTransport($config, static::DEFAULT_ENDPOINT);
         $this->_anthropicVersion = $anthropicVersion;
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_messageContentBuilder = $messageContentBuilder
@@ -143,7 +143,7 @@ class ClaudeClient implements IClaudeClient
         }
 
         $headers = $this->_getDefaultHeaders();
-        $response = $this->request(static::ENDPOINT_MESSAGES, $headers, $data, static::METHOD_POST);
+        $response = $this->request(static::ENDPOINT_MESSAGES, $headers, $data, 'POST');
 
         $claudeResponse = ClaudeChatResponse::fromArray($response);
 

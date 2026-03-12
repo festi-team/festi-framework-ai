@@ -37,12 +37,12 @@ class ClaudeService implements IAIConnection
         try {
             $this->_client->getModels();
             $this->_isConnected = true;
-        } catch (AIServiceException $e) {
+        } catch (AIServiceException $exception) {
             throw new AIServiceException(
                 'Failed to connect to Claude. Please check your credentials and endpoint.',
-                $e->getEndpoint(),
-                $e->getHttpCode(),
-                $e->getApiError()
+                $exception->getEndpoint(),
+                $exception->getHttpCode(),
+                $exception->getApiError()
             );
         }
 
@@ -61,7 +61,7 @@ class ClaudeService implements IAIConnection
         if (!$this->_isConnected) {
             throw new AIServiceException(
                 'Not connected to Claude. Please call connect() first.',
-                $this->_config->getEndpoint()
+                $this->_config->getEndpoint() ?? ''
             );
         }
 

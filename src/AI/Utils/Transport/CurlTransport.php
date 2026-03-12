@@ -14,15 +14,18 @@ class CurlTransport implements IHttpTransport
     private const HTTP_STATUS_REDIRECT = 300;
 
     private IAIConfig $_config;
+    private ?string $_baseUrl;
 
     /**
      * Initialize cURL transport with configuration.
      *
      * @param IAIConfig $config
+     * @param string|null $baseUrl Optional base URL override (used when config endpoint is null)
      */
-    public function __construct(IAIConfig $config)
+    public function __construct(IAIConfig $config, ?string $baseUrl = null)
     {
         $this->_config = $config;
+        $this->_baseUrl = $baseUrl;
     }
 
     /**
@@ -33,7 +36,9 @@ class CurlTransport implements IHttpTransport
      */
     public function buildUrl(string $endpoint): string
     {
-        return rtrim($this->_config->getEndpoint(), '/').'/'.ltrim($endpoint, '/');
+        $base = $this->_config->getEndpoint() ?? $this->_baseUrl ?? '';
+
+        return rtrim($base, '/').'/'.ltrim($endpoint, '/');
     }
 
     /**

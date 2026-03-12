@@ -17,6 +17,8 @@ use AI\Utils\Transport\CurlTransport;
 
 class OpenAIClient implements IOpenAIClient
 {
+    public const DEFAULT_ENDPOINT = 'https://api.openai.com/v1/';
+
     private const PARAM_MAX_TOKENS = 'max_tokens';
     private const PARAM_MAX_COMPLETION_TOKENS = 'max_completion_tokens';
 
@@ -73,7 +75,7 @@ class OpenAIClient implements IOpenAIClient
     )
     {
         $this->_config = $config;
-        $this->_transport = $transport ?? new CurlTransport($config);
+        $this->_transport = $transport ?? new CurlTransport($config, static::DEFAULT_ENDPOINT);
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder($this->_extractorRegistry);
     }

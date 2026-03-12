@@ -9,10 +9,10 @@ namespace AI\Message;
  */
 abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
 {
-    protected const ROLE_USER = 'user';
+    protected const ROLE_USER         = 'user';
     protected const CONTENT_TYPE_TEXT = 'text';
-    protected const FIELD_TYPE = 'type';
-    protected const FIELD_TEXT = 'text';
+    protected const FIELD_TYPE        = 'type';
+    protected const FIELD_TEXT        = 'text';
 
     /**
      * @inheritDoc
@@ -65,12 +65,12 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
      */
     protected function getPreparedWithContentParts(IChatMessage $message, array $files): IChatMessage
     {
-        [$textContent, $existingNonTextParts] = $this->_splitContent($message);
-        [$fileTextContent, $fileNonTextParts] = $this->_processFiles($files);
+        [$textContent, $existingContentParts] = $this->_splitContent($message);
+        [$fileTextContent, $fileContentParts] = $this->_processFiles($files);
 
         $textContent .= $fileTextContent;
 
-        $contentParts = $this->_buildContentParts($textContent, $existingNonTextParts, $fileNonTextParts);
+        $contentParts = $this->_buildContentParts($textContent, $existingContentParts, $fileContentParts);
 
         return $this->createMessage($message->getRole(), $contentParts);
     }
@@ -123,17 +123,17 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
         }
 
         $textContent = '';
-        $nonTextParts = [];
+        $contentParts = [];
 
         foreach ($content as $part) {
             if ($this->_isTextContentPart($part)) {
                 $textContent .= $part[static::FIELD_TEXT] ?? '';
             } else {
-                $nonTextParts[] = $part;
+                $contentParts[] = $part;
             }
         }
 
-        return [$textContent, $nonTextParts];
+        return [$textContent, $contentParts];
     }
 
     /**
@@ -157,7 +157,7 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
     private function _processFiles(array $files): array
     {
         $textContent = '';
-        $nonTextParts = [];
+        $contentParts = [];
 
         foreach ($files as $filePath) {
             $fileContent = $this->getPreparedFileContent($filePath);
@@ -165,25 +165,25 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
             if ($fileContent->getType() === static::CONTENT_TYPE_TEXT) {
                 $textContent .= $this->getTextFromFileContent($fileContent);
             } else {
-                $nonTextParts[] = $fileContent->toArray();
+                $contentParts[] = $fileContent->toArray();
             }
         }
 
-        return [$textContent, $nonTextParts];
+        return [$textContent, $contentParts];
     }
 
     /**
      * Assemble final content parts array from text and non-text components.
      *
      * @param string $textContent
-     * @param array $existingNonTextParts
-     * @param array $fileNonTextParts
+     * @param array $existingContentParts
+     * @param array $fileContentParts
      * @return array
      */
     private function _buildContentParts(
-        string $textContent, 
-        array $existingNonTextParts,
-        array $fileNonTextParts
+        string $textContent,
+        array $existingContentParts,
+        array $fileContentParts
     ): array
     {
         $contentParts = [];
@@ -192,6 +192,6 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
             $contentParts[] = $this->createTextContentPart($textContent);
         }
 
-        return array_merge($contentParts, $existingNonTextParts, $fileNonTextParts);
+        return array_merge($contentParts, $existingContentParts, $fileContentParts);
     }
 }

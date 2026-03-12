@@ -27,7 +27,7 @@ class AIConfig implements IAIConfig
         $this->model = $model;
         $this->apiKey = $apiKey;
         $this->orgId = $orgId;
-        $this->endpoint = $endpoint ?? "https://api.openai.com/v1/";
+        $this->endpoint = $endpoint;
         $this->timeout = $timeout;
         $this->maxTokens = $maxTokens;
     }
@@ -47,7 +47,7 @@ class AIConfig implements IAIConfig
         return $this->orgId;
     }
 
-    public function getEndpoint(): string
+    public function getEndpoint(): ?string
     {
         return $this->endpoint;
     }
