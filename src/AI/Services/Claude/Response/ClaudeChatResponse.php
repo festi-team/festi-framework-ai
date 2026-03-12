@@ -6,6 +6,7 @@ use AI\Exceptions\AIServiceException;
 use AI\Response\AIAnswer;
 use AI\Response\Metadata;
 use AI\Response\Usage;
+use AI\Services\Claude\Message\ChatMessage;
 
 /**
  * DTO for Claude Messages API response.
@@ -107,7 +108,7 @@ class ClaudeChatResponse
         static::_verifyRequiredField($data, static::FIELD_CONTENT, 'array');
 
         $model = $data[static::FIELD_MODEL] ?? '';
-        $role = $data[static::FIELD_ROLE] ?? 'assistant';
+        $role = $data[static::FIELD_ROLE] ?? ChatMessage::ROLE_ASSISTANT;
         $stopReason = $data[static::FIELD_STOP_REASON] ?? null;
 
         $content = static::_getTextContent($data[static::FIELD_CONTENT]);

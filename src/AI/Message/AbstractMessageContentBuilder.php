@@ -107,8 +107,8 @@ abstract class AbstractMessageContentBuilder implements IMessageContentBuilder
      * @return IChatMessage
      */
     abstract protected function createMessage(string $role, array $contentParts): IChatMessage;
-    
-     /**
+
+    /**
      * Split message content into text and non-text parts.
      *
      * @param IChatMessage $message

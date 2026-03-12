@@ -2,8 +2,8 @@
 
 namespace AI\Services\Claude\Request;
 
+use AI\Config\IAIConfig;
 use AI\Services\Claude\Message\ChatMessage;
-use AI\Services\ClaudeService;
 
 /**
  * Request DTO for Claude Messages API.
@@ -29,7 +29,7 @@ class ChatMessageRequest
         array $messages,
         string $model,
         ?string $system = null,
-        int $maxTokens = ClaudeService::DEFAULT_MAX_TOKENS,
+        int $maxTokens = IAIConfig::DEFAULT_MAX_TOKENS,
         array $files = []
     )
     {
