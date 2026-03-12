@@ -9,7 +9,7 @@ use AI\Message\IChatMessage;
 use AI\Message\IMessageContentBuilder;
 use AI\Services\Claude\Message\MessageContentBuilder;
 use AI\Services\Claude\Request\ChatMessageRequest;
-use AI\Services\Claude\Response\ClaudeChatResponse;
+use AI\Services\Claude\Response\ChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
@@ -145,7 +145,7 @@ class ClaudeClient implements IClaudeClient
         $headers = $this->_getDefaultHeaders();
         $response = $this->request(static::ENDPOINT_MESSAGES, $headers, $data, 'POST');
 
-        $claudeResponse = ClaudeChatResponse::fromArray($response);
+        $claudeResponse = ChatResponse::fromArray($response);
 
         return new AIResponse(
             $claudeResponse->getID(),

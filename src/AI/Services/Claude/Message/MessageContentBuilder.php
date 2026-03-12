@@ -140,7 +140,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
      */
     protected function getTextFromFileContent(IContentPart $fileContent): string
     {
-        return "\n\n".$fileContent->getText();
+        return PHP_EOL.PHP_EOL.$fileContent->getText();
     }
 
     /**

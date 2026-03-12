@@ -12,7 +12,7 @@ use AI\Services\Claude\Message\ChatMessage;
  * DTO for Claude Messages API response.
  * Validates structure and provides typed access.
  */
-class ClaudeChatResponse
+class ChatResponse
 {
     private const FIELD_ID            = 'id';
     private const FIELD_MODEL         = 'model';
@@ -144,15 +144,24 @@ class ClaudeChatResponse
         $result = '';
 
         foreach ($contentBlocks as $block) {
-            if (is_array($block)
-                && isset($block[static::FIELD_TYPE])
-                && $block[static::FIELD_TYPE] === static::TYPE_TEXT
-                && isset($block[static::FIELD_TEXT])) {
+            if (static::_isTextBlock($block)) {
                 $result .= $block[static::FIELD_TEXT];
             }
         }
 
         return $result;
+    }
+
+    /**
+     * @param mixed $block
+     * @return bool
+     */
+    private static function _isTextBlock($block): bool
+    {
+        return is_array($block)
+            && isset($block[static::FIELD_TYPE])
+            && $block[static::FIELD_TYPE] === static::TYPE_TEXT
+            && isset($block[static::FIELD_TEXT]);
     }
 
     /**

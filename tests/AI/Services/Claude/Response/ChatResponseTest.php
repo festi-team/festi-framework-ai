@@ -5,7 +5,7 @@ namespace AI\Services\Claude\Response;
 use AI\Exceptions\AIServiceException;
 use PHPUnit\Framework\TestCase;
 
-class ClaudeChatResponseTest extends TestCase
+class ChatResponseTest extends TestCase
 {
     private function _getValidResponseData(): array
     {
@@ -28,7 +28,7 @@ class ClaudeChatResponseTest extends TestCase
     public function testFromArrayParsesValidResponse(): void
     {
         $data = $this->_getValidResponseData();
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
 
         $this->assertSame('msg_01XFDUDYJgAACzvnptvVoYEL', $response->getID());
         $this->assertSame('claude-sonnet-4-20250514', $response->getModel());
@@ -49,7 +49,7 @@ class ClaudeChatResponseTest extends TestCase
             ['type' => 'text', 'text' => 'Part two.'],
         ];
 
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
 
         $this->assertSame('Part one. Part two.', $response->getAnswers()[0]->getContent());
     }
@@ -57,7 +57,7 @@ class ClaudeChatResponseTest extends TestCase
     public function testFromArrayParsesUsageTokens(): void
     {
         $data = $this->_getValidResponseData();
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
 
         $usage = $response->getUsage();
         $this->assertNotNull($usage);
@@ -69,7 +69,7 @@ class ClaudeChatResponseTest extends TestCase
     public function testFromArrayMetadataIsNull(): void
     {
         $data = $this->_getValidResponseData();
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
 
         $this->assertNull($response->getMetadata());
     }
@@ -82,7 +82,7 @@ class ClaudeChatResponseTest extends TestCase
         $this->expectException(AIServiceException::class);
         $this->expectExceptionMessage('Response missing required "id" field');
 
-        ClaudeChatResponse::fromArray($data);
+        ChatResponse::fromArray($data);
     }
 
     public function testFromArrayThrowsOnMissingContent(): void
@@ -93,7 +93,7 @@ class ClaudeChatResponseTest extends TestCase
         $this->expectException(AIServiceException::class);
         $this->expectExceptionMessage('Response missing required "content" field');
 
-        ClaudeChatResponse::fromArray($data);
+        ChatResponse::fromArray($data);
     }
 
     public function testFromArrayMapsStopReasonEndTurn(): void
@@ -101,7 +101,7 @@ class ClaudeChatResponseTest extends TestCase
         $data = $this->_getValidResponseData();
         $data['stop_reason'] = 'end_turn';
 
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
         $this->assertSame('end_turn', $response->getAnswers()[0]->getFinishReason());
     }
 
@@ -110,7 +110,7 @@ class ClaudeChatResponseTest extends TestCase
         $data = $this->_getValidResponseData();
         $data['stop_reason'] = 'max_tokens';
 
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
         $this->assertSame('max_tokens', $response->getAnswers()[0]->getFinishReason());
     }
 
@@ -119,7 +119,7 @@ class ClaudeChatResponseTest extends TestCase
         $data = $this->_getValidResponseData();
         unset($data['usage']);
 
-        $response = ClaudeChatResponse::fromArray($data);
+        $response = ChatResponse::fromArray($data);
         $this->assertNull($response->getUsage());
     }
 }
