@@ -79,3 +79,15 @@ Three jobs run on `php8` runners after `composer install`:
 1. `code_style_check` — PHPCS with `.phan/ruleset.xml`
 2. `static_code_analysis` — Phan
 3. `unit_tests` — PHPUnit
+
+## Custom Skills (`.skills/`)
+
+The `.skills/` directory is a git submodule containing reusable Claude Code skills. Each subdirectory has a `SKILL.md` with frontmatter and instructions. Available skills:
+
+- **festi-validate** — Run phpcs, phan, and phpunit quality checklist
+- **festi-code-review** — RAG-powered code review against Festi standards
+- **festi-rag-search** — Search the Festi RAG knowledge base by natural language query
+- **festi-send-to-review** — Prepare and create a GitLab MR for review
+- **make-release** — Create a release: merge, tag, and push
+
+When a task matches a skill, read the corresponding `.skills/<skill-name>/SKILL.md` and follow its instructions.
