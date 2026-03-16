@@ -102,19 +102,19 @@ class ChatResponse
      * @return self
      * @throws AIServiceException If required keys are missing
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(array $data, string $endpoint = self::ENDPOINT_NA): self
     {
         if (!isset($data[static::FIELD_ID]) || !is_string($data[static::FIELD_ID])) {
             throw new AIServiceException(
                 'Response missing required "'.static::FIELD_ID.'" field',
-                static::ENDPOINT_NA
+                $endpoint
             );
         }
 
         if (!isset($data[static::FIELD_CONTENT]) || !is_array($data[static::FIELD_CONTENT])) {
             throw new AIServiceException(
                 'Response missing required "'.static::FIELD_CONTENT.'" field',
-                static::ENDPOINT_NA
+                $endpoint
             );
         }
 

@@ -36,7 +36,11 @@ class CurlTransport implements IHttpTransport
      */
     public function buildUrl(string $endpoint): string
     {
-        $base = $this->_config->getEndpoint() ?? $this->_baseUrl ?? '';
+        $base = $this->_config->getEndpoint() ?? $this->_baseUrl;
+
+        if (empty($base)) {
+            throw new AIServiceException('No API endpoint configured', '');
+        }
 
         return rtrim($base, '/').'/'.ltrim($endpoint, '/');
     }

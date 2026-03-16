@@ -42,8 +42,17 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
         $mimeType = $fileInfo->getMimeType();
         $extension = $fileInfo->getExtension();
 
+        $content = file_get_contents($filePath);
+
+        if ($content === false) {
+            throw new AIServiceException(
+                sprintf('Failed to read file "%s"', basename($filePath)),
+                $filePath
+            );
+        }
+
         if (FileInfo::isImage($mimeType, $extension)) {
-            return $this->_createImagePart($filePath, $mimeType);
+            return ContentPart::image($mimeType, base64_encode($content));
         }
 
         $extractedText = $this->_getExtractedText($filePath, $mimeType, $extension);
@@ -52,19 +61,7 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
             return ContentPart::text($extractedText);
         }
 
-        return $this->_createFallbackPart($filePath, $mimeType);
-    }
-
-    /**
-     * @param string $filePath
-     * @param string $mimeType
-     * @return ContentPart
-     */
-    private function _createImagePart(string $filePath, string $mimeType): ContentPart
-    {
-        $base64 = base64_encode(file_get_contents($filePath));
-
-        return ContentPart::image($mimeType, $base64);
+        return $this->_createFallbackPart($content, $filePath, $mimeType);
     }
 
     /**
@@ -102,19 +99,17 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
     }
 
     /**
+     * @param string $content
      * @param string $filePath
      * @param string $mimeType
      * @return ContentPart
      * @throws AIServiceException
      */
-    private function _createFallbackPart(string $filePath, string $mimeType): ContentPart
+    private function _createFallbackPart(string $content, string $filePath, string $mimeType): ContentPart
     {
         if ($this->_isSupportedDocumentType($mimeType)) {
-            $base64 = base64_encode(file_get_contents($filePath));
-            return ContentPart::document($mimeType, $base64);
+            return ContentPart::document($mimeType, base64_encode($content));
         }
-
-        $content = file_get_contents($filePath);
 
         if (!mb_check_encoding($content, 'UTF-8')) {
             throw new AIServiceException(

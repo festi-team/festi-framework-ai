@@ -145,7 +145,10 @@ class ClaudeClient implements IClaudeClient
         $headers = $this->_getDefaultHeaders();
         $response = $this->request(static::ENDPOINT_MESSAGES, $headers, $data, 'POST');
 
-        $claudeResponse = ChatResponse::fromArray($response);
+        $claudeResponse = ChatResponse::fromArray(
+            $response,
+            $this->_transport->buildUrl(static::ENDPOINT_MESSAGES)
+        );
 
         return new AIResponse(
             $claudeResponse->getID(),
