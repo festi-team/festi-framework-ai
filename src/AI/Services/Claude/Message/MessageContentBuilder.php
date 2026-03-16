@@ -94,6 +94,14 @@ class MessageContentBuilder extends AbstractMessageContentBuilder
                 );
             }
 
+            error_log(
+                sprintf(
+                    'PDF text extraction failed for "%s": %s',
+                    basename($filePath),
+                    $exception->getMessage()
+                )
+            );
+
             return null;
         }
     }
