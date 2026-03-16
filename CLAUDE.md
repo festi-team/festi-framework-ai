@@ -48,11 +48,23 @@ IAIConnection (interface)
 - **`AI\Response\`** — Unified response: `AIResponse` → `AIAnswer[]` + `Usage` + `Metadata`
 - **`AI\Services\{Provider}\`** — Provider-specific clients, messages, requests, responses
 - **`AI\Utils\Transport\`** — `CurlTransport` (implements `IHttpTransport`)
-- **`AI\Utils\Extractor\`** — Registry-based document extraction (`IDocumentExtractor` interface, `DocumentTextExtractorRegistry`)
+- **`AI\Utils\Extractor\`** — Registry-based document extraction (`IDocumentExtractor` interface, `DocumentTextExtractorRegistry`, `IDocumentExtraction`)
 
 ### Document Processing
 
-Extensible extractor system registered in `DocumentTextExtractorRegistry`. Default extractors: `SimpleTextExtractor` (txt, csv, json, xml, md, etc.) and `PdfExtractor` (requires `smalot/pdfparser`). Custom extractors implement `IDocumentExtractor` and are registered via `registerDocumentExtractor()`.
+Extensible extractor system registered in `DocumentTextExtractorRegistry`. Default extractors: `SimpleTextExtractor` (txt, csv, json, xml, md, etc.) and `PdfExtractor` (requires `smalot/pdfparser`).
+
+**Custom Extractors:**
+- Implement `IDocumentExtractor` interface
+- Register with client via `registerDocumentExtractor()` method
+- Clients supporting document extraction implement `IDocumentExtraction` interface for type-safe capability checking
+
+**Example:**
+```php
+if ($client instanceof IDocumentExtraction) {
+    $client->registerDocumentExtractor(new CustomDocxExtractor());
+}
+```
 
 ## Code Conventions
 

@@ -7,6 +7,7 @@ use AI\Response\AIResponse;
 use AI\Services\OpenAI\Request\ChatCompletionRequest;
 use AI\Services\OpenAI\Response\OpenAIChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtraction;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Message\ChatMessage;
@@ -15,7 +16,7 @@ use AI\Services\OpenAI\Message\MessageContentBuilder;
 use AI\Utils\Transport\IHttpTransport;
 use AI\Utils\Transport\CurlTransport;
 
-class OpenAIClient implements IOpenAIClient
+class OpenAIClient implements IOpenAIClient, IDocumentExtraction
 {
     public const DEFAULT_ENDPOINT = 'https://api.openai.com/v1/';
 

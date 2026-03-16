@@ -11,6 +11,7 @@ use AI\Services\Claude\Message\MessageContentBuilder;
 use AI\Services\Claude\Request\ChatMessageRequest;
 use AI\Services\Claude\Response\ChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtraction;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Utils\Transport\CurlTransport;
@@ -20,7 +21,7 @@ use AI\Utils\Transport\IHttpTransport;
  * Claude API client implementation.
  * Handles authentication, request building, and response parsing for Claude's Messages API.
  */
-class ClaudeClient implements IClaudeClient
+class ClaudeClient implements IClaudeClient, IDocumentExtraction
 {
     public const DEFAULT_ENDPOINT       = 'https://api.anthropic.com/v1/';
     private const DEFAULT_API_VERSION   = '2023-06-01';
@@ -73,6 +74,20 @@ class ClaudeClient implements IClaudeClient
     public function registerDocumentExtractor(IDocumentExtractor $extractor): self
     {
         $this->_extractorRegistry->register($extractor);
+
+        return $this;
+    }
+
+    /**
+     * Register multiple document extractors.
+     * Convenience method that delegates to the extractor registry.
+     *
+     * @param array $extractors
+     * @return self
+     */
+    public function registerDocumentExtractors(array $extractors): self
+    {
+        $this->_extractorRegistry->registerMultiple($extractors);
 
         return $this;
     }
