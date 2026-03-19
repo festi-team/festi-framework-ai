@@ -1,5 +1,7 @@
 # Festi AI
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A PHP library providing a unified interface for multiple AI providers: **OpenAI**, **Claude (Anthropic)**, and **Ollama** (local models).
 
 ## Requirements
@@ -502,3 +504,11 @@ curl -X POST http://localhost:11434/v1/completions \
     }'
 
 ```
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to submit bug reports, feature requests, and pull requests.
+
+## License
+
+This library is released under the [MIT License](LICENSE). Copyright (c) 2026 VARTEQ, Inc.

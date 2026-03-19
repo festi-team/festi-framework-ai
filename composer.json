@@ -2,7 +2,9 @@
   "name": "festi-team/festi-framework-ai",
   "version": "1.0.0",
   "type": "library",
-  "homepage": "https://gitlab.varteq.com/FestiCore/php_festi_ai",
+  "description": "A unified PHP interface for multiple AI providers: OpenAI, Claude (Anthropic), and Ollama.",
+  "license": "MIT",
+  "homepage": "https://github.com/festi-team/festi-framework-ai",
 
   "repositories": [
     { "type": "composer", "url": "https://packages.festi.io/" }
