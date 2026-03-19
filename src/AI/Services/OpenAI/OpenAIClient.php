@@ -7,16 +7,19 @@ use AI\Response\AIResponse;
 use AI\Services\OpenAI\Request\ChatCompletionRequest;
 use AI\Services\OpenAI\Response\OpenAIChatResponse;
 use AI\Utils\Extractor\DocumentTextExtractorRegistry;
+use AI\Utils\Extractor\IDocumentExtraction;
 use AI\Utils\Extractor\IDocumentExtractor;
 use AI\Utils\Extractor\IDocumentExtractorRegistry;
 use AI\Services\OpenAI\Message\ChatMessage;
-use AI\Services\OpenAI\Message\IMessageContentBuilder;
+use AI\Message\IMessageContentBuilder;
 use AI\Services\OpenAI\Message\MessageContentBuilder;
-use AI\Services\OpenAI\Transport\IHttpTransport;
-use AI\Services\OpenAI\Transport\CurlTransport;
+use AI\Utils\Transport\IHttpTransport;
+use AI\Utils\Transport\CurlTransport;
 
-class OpenAIClient implements IOpenAIClient
+class OpenAIClient implements IOpenAIClient, IDocumentExtraction
 {
+    public const DEFAULT_ENDPOINT = 'https://api.openai.com/v1/';
+
     private const PARAM_MAX_TOKENS = 'max_tokens';
     private const PARAM_MAX_COMPLETION_TOKENS = 'max_completion_tokens';
 
@@ -73,7 +76,7 @@ class OpenAIClient implements IOpenAIClient
     )
     {
         $this->_config = $config;
-        $this->_transport = $transport ?? new CurlTransport($config);
+        $this->_transport = $transport ?? new CurlTransport($config, static::DEFAULT_ENDPOINT);
         $this->_extractorRegistry = $extractorRegistry ?? new DocumentTextExtractorRegistry();
         $this->_messageContentBuilder = $messageContentBuilder ?? new MessageContentBuilder($this->_extractorRegistry);
     }

@@ -12,6 +12,8 @@ use AI\Exceptions\AIServiceException;
 
 class OllamaClient implements IOllamaClient
 {
+    public const DEFAULT_ENDPOINT = 'http://localhost:11434/v1/';
+
     private IAIConfig $config;
 
     public function __construct(IAIConfig $config)
@@ -21,7 +23,9 @@ class OllamaClient implements IOllamaClient
 
     public function buildUrl(string $endpoint): string
     {
-        return rtrim($this->config->getEndpoint(), '/') . '/' . ltrim($endpoint, '/');
+        $base = $this->config->getEndpoint() ?? static::DEFAULT_ENDPOINT;
+
+        return rtrim($base, '/').'/'.ltrim($endpoint, '/');
     }
 
     public function request(string $endpoint, array $headers, ?array $data = null, string $method = 'GET'): array

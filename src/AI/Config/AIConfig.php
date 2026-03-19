@@ -6,51 +6,59 @@ namespace AI\Config;
 
 class AIConfig implements IAIConfig
 {
-    private string $model;
-    private ?string $apiKey;
-    private ?string $orgId;
-    private ?string $endpoint;
+    private string $_model;
+    private ?string $_apiKey;
+    private ?string $_orgId;
+    private ?string $_endpoint;
 
-    private int $timeout;
+    private int $_timeout;
 
+    private ?int $_maxTokens;
 
     public function __construct(
         string $model,
         ?string $apiKey = null,
         ?string $orgId = null,
         ?string $endpoint = null,
-        int $timeout = 30 // Default timeout set to 30 seconds
+        int $timeout = 30,
+        ?int $maxTokens = null
     )
     {
-        $this->model = $model;
-        $this->apiKey = $apiKey;
-        $this->orgId = $orgId;
-        $this->endpoint = $endpoint ?? "https://api.openai.com/v1/";
-        $this->timeout = $timeout;
+        $this->_model = $model;
+        $this->_apiKey = $apiKey;
+        $this->_orgId = $orgId;
+        $this->_endpoint = $endpoint;
+        $this->_timeout = $timeout;
+        $this->_maxTokens = $maxTokens;
     }
 
     public function getModel(): string
     {
-        return $this->model;
+        return $this->_model;
     }
 
     public function getApiKey(): ?string
     {
-        return $this->apiKey;
+        return $this->_apiKey;
     }
 
     public function getOrgId(): ?string
     {
-        return $this->orgId;
+        return $this->_orgId;
     }
 
-    public function getEndpoint(): string
+    public function getEndpoint(): ?string
     {
-        return $this->endpoint;
+        return $this->_endpoint;
     }
 
     public function getTimeout(): int
     {
-        return $this->timeout;
+        return $this->_timeout;
+    }
+
+    public function getMaxTokens(): ?int
+    {
+        return $this->_maxTokens;
     }
 }

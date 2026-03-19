@@ -3,12 +3,13 @@
 namespace AI\Services\OpenAI\Message;
 
 use AI\Exceptions\AIServiceException;
+use AI\Message\IChatMessage;
 
 /**
  * Value object for OpenAI chat message.
  * Ensures type safety for role and content.
  */
-class ChatMessage
+class ChatMessage implements IChatMessage
 {
     private const FIELD_ROLE    = 'role';
     private const FIELD_CONTENT = 'content';

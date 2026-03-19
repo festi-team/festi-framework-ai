@@ -1,0 +1,9 @@
+vendor/
+composer.lock
+tests/.phpunit.result.cache
+tests/.phpunit.cache/
+tests/coverage/
+.idea/
+*.swp
+*.swo
+.DS_Store

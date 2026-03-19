@@ -1,6 +1,6 @@
 <?php
 
-namespace AI\Services\OpenAI\Transport;
+namespace AI\Utils\Transport;
 
 use AI\Config\IAIConfig;
 use AI\Exceptions\AIServiceException;
@@ -10,16 +10,22 @@ use AI\Exceptions\AIServiceException;
  */
 class CurlTransport implements IHttpTransport
 {
+    private const HTTP_STATUS_OK       = 200;
+    private const HTTP_STATUS_REDIRECT = 300;
+
     private IAIConfig $_config;
+    private ?string $_baseUrl;
 
     /**
      * Initialize cURL transport with configuration.
      *
      * @param IAIConfig $config
+     * @param string|null $baseUrl Optional base URL override (used when config endpoint is null)
      */
-    public function __construct(IAIConfig $config)
+    public function __construct(IAIConfig $config, ?string $baseUrl = null)
     {
         $this->_config = $config;
+        $this->_baseUrl = $baseUrl;
     }
 
     /**
@@ -30,7 +36,13 @@ class CurlTransport implements IHttpTransport
      */
     public function buildUrl(string $endpoint): string
     {
-        return rtrim($this->_config->getEndpoint(), '/').'/'.ltrim($endpoint, '/');
+        $base = $this->_config->getEndpoint() ?? $this->_baseUrl;
+
+        if (empty($base)) {
+            throw new AIServiceException('No API endpoint configured', '');
+        }
+
+        return rtrim($base, '/').'/'.ltrim($endpoint, '/');
     }
 
     /**
@@ -77,7 +89,7 @@ class CurlTransport implements IHttpTransport
 
         curl_close($ch);
 
-        if ($httpCode !== 200 || !$response) {
+        if ($httpCode < static::HTTP_STATUS_OK || $httpCode >= static::HTTP_STATUS_REDIRECT || !$response) {
             $decodedResponse = json_decode($response, true);
             $responseMessage = $decodedResponse['error']['message'] ?? 'Unknown error';
             throw new AIServiceException(
@@ -88,6 +100,16 @@ class CurlTransport implements IHttpTransport
             );
         }
 
-        return json_decode($response, true);
+        $decoded = json_decode($response, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new AIServiceException(
+                sprintf('Failed to decode JSON response: %s', json_last_error_msg()),
+                $url,
+                $httpCode
+            );
+        }
+
+        return $decoded;
     }
 }
